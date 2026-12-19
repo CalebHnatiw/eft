@@ -18,6 +18,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;600&display=swap">
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -93,8 +94,17 @@ body.circling canvas{cursor:crosshair}
 #poi .ic.qm{background:#ffd23f;color:#0b0c0d}
 #poi .ic.qk{background:#f2c14e;color:#0b0c0d;border-radius:3px}
 #layers .row,#finder,#quest,#route,#quality{display:none!important}
-#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:20px;color:var(--dim);z-index:9;pointer-events:none;text-align:center;padding:20px}
-#loading .lnote{font-size:15px;max-width:440px;line-height:1.4;opacity:.85}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none;padding:20px}
+#loading .lcard{width:min(460px,100%);background:#fff;color:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:18px 20px;font-family:'Space Grotesk',sans-serif}
+#loading .lcard h2{margin:0 0 8px;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1.1;text-transform:uppercase;letter-spacing:-.5px}
+#loading .lcard p{margin:0 0 14px;font-size:15px;line-height:1.45;color:#333}
+#loading .lrow,#ldMini .lrow{display:flex;align-items:center;gap:12px}
+#loading .lbar,#ldMini .lbar{flex:1;height:18px;background:#f1efe8;border:3px solid #000;overflow:hidden}
+#loading .lfill,#ldMini .lfill{height:100%;width:0;background:#ff2e1f;transition:width .25s}
+#loading .lpct{min-width:56px;text-align:right;font-family:'Archivo Black',sans-serif;font-size:20px;font-variant-numeric:tabular-nums}
+#loading .lmsg{margin-top:10px;font-size:13px;color:#555}
+#ldMini{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:#fff;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:8px 12px;z-index:8;pointer-events:none;font:600 13px 'Space Grotesk',sans-serif}
+#ldMini .lbar{height:12px;border-width:2px}#ldMini .lpct{min-width:40px;text-align:right}
 #layers,#erase,#notes{display:none!important}
 .wip{font-size:13px;letter-spacing:.6px;background:#e3b341;color:#111;padding:2px 8px;vertical-align:middle;margin-left:8px}
 </style>
@@ -107,6 +117,7 @@ body.circling canvas{cursor:crosshair}
   <button id="bTilt">3D view</button>
   <button id="bLabels" class="on">Labels</button>
   <button id="bShadow" class="on">Shadows</button>
+  <button id="bTrees" class="on" title="Show or hide trees and bushes">Trees</button>
   <button id="bReset">Reset view</button>
 </div>
 <div class="hud" id="quality">Quality
@@ -167,7 +178,7 @@ body.circling canvas{cursor:crosshair}
   <small id="lNote"></small>
 </div>
 
-<div id="loading"><span id="loadingT">Loading map…</span><small class="lnote">First load takes longer because the 3D shapes have to download to your browser. Later visits are quicker.</small></div>
+<div id="loading"><div class="lcard"><h2 class="lt">Loading Streets of Tarkov</h2><p>The first load takes longer: the 3D shapes and meshes download to your browser. They are saved, so later visits open much faster.</p><div class="lrow"><div class="lbar"><div class="lfill"></div></div><span class="lpct">0%</span></div><div class="lmsg">Starting…</div></div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -199,7 +210,16 @@ Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.35;
 scene.add(sun);scene.add(sun.target);
 
-const say=t=>{const l=$('loadingT');if(l)l.textContent=t;};
+// loading card and percent bar in the website's style (Caleb, 2026-12-19). say(text, share 0..1) comes from eftpack's progress.
+// While the card is up it shows the download; once the first part is in, a small bar at the bottom shows the rest filling in.
+const CARD=t=>`<div class="lcard"><h2 class="lt">${t}</h2><p>The first load takes longer: the 3D shapes and meshes download to your browser. They are saved, so later visits open much faster.</p><div class="lrow"><div class="lbar"><div class="lfill"></div></div><span class="lpct">0%</span></div><div class="lmsg">Starting…</div></div>`;
+const say=(t,f)=>{const l=$('loading');
+  if(l){const m=l.querySelector('.lmsg');if(m&&t)m.textContent=t;if(f!=null){const p=Math.floor(f*100);l.querySelector('.lfill').style.width=p+'%';l.querySelector('.lpct').textContent=p+'%';}return;}
+  if(f==null)return;let b=$('ldMini');
+  if(f>=1){b?.remove();return;}
+  if(!b){b=document.createElement('div');b.id='ldMini';b.innerHTML='<div class="lrow"><span>Loading the rest</span><div class="lbar"><div class="lfill"></div></div><span class="lpct">0%</span></div>';document.body.appendChild(b);}
+  const p=Math.floor(f*100);b.querySelector('.lfill').style.width=p+'%';b.querySelector('.lpct').textContent=p+'%';};
+const ldCard=t=>{let l=$('loading');if(!l){l=document.createElement('div');l.id='loading';document.body.appendChild(l);}l.innerHTML=CARD(t);};
 async function getJSON(u,what){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);
   const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
@@ -289,6 +309,8 @@ for(const w of data.water||[]){const c=new THREE.Vector3(w[0],w[1],w[2]),a=new T
 const LEVELS={light:{ratio:'0.10',mesh:null},high:{ratio:'0.30',mesh:null}};
 const LIN=new Float32Array(256).map((_,i)=>{const c=i/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}); // game colours are sRGB
 const mat=clipToPlay(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.05,flatShading:true,side:THREE.DoubleSide}),0);   // objects end where the ground ends
+let TREES=new Set();try{TREES=new Set(await fetch('trees_0.10.json').then(r=>r.json()));}catch(e){}   // Trees toggle (Caleb, 2026-12-19)
+let showTrees=true;
 async function buildLevel(L){
   // every file of this level is already downloading (EFT.startLevel); shapes arrive biggest first, in parts
   const dl=DL[L.ratio]||(DL[L.ratio]=EFT.startLevel(PACK,PB,L.ratio,EFT.progress(say)));
@@ -316,7 +338,7 @@ async function buildLevel(L){
         if(VEG.has(s.g)){if(!inPlay(cx,cz,'b'))continue;}   // trees and bushes: trunk within 1 m of walkable ground
         else if(!inPlay(cx,cz,'g')&&!(R>6&&[[R,0],[-R,0],[0,R],[0,-R]].some(([dx,dz])=>inPlay(cx+dx*.7,cz+dz*.7,'g'))))continue;
         X.set(M[q],M[q+1],M[q+2],M[q+9], M[q+3],M[q+4],M[q+5],M[q+10], M[q+6],M[q+7],M[q+8],M[q+11], 0,0,0,1);
-        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);n++;BID.push(id,cx,cz);
+        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);n++;if(TREES.has(s.g)){(L.tree||(L.tree=[])).push(id);if(!showTrees)bm.setVisibleAt(id,false);}BID.push(id,cx,cz);
         {const c=bs.center;CULL.push(id,M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],M[q+3]*c.x+M[q+4]*c.y+M[q+5]*c.z+M[q+10],M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11],bs.radius*sc);}}
       L.bid=new Float32Array(BID);L.stats={tris,objects:n};
       {const ov=L.vis,nv2=new Uint8Array(CULL.length/5).fill(1);if(ov)nv2.set(ov.subarray(0,Math.min(ov.length,nv2.length)));L.cull=new Float32Array(CULL);L.vis=nv2;window.__cullForce=true;}
@@ -334,12 +356,16 @@ async function setQuality(q){
   current=q;$('qLight').classList.toggle('on',q==='light');$('qHigh').classList.toggle('on',q==='high');note();window.__eraseRebuild?.();return true;}
 await setQuality('light');
 {const l=$('loading');if(l)l.remove();}   // the first part (ground, roads, big buildings) is in; the rest fills in while you look around
-const busy=async q=>{const lo=document.createElement('div');lo.id='loading';document.body.appendChild(lo);await setQuality(q);lo.remove();};
+const busy=async q=>{if(!LEVELS[q].mesh)ldCard(q==='high'?'Loading Detailed quality':'Loading Light quality');await setQuality(q);$('loading')?.remove();};
 $('qLight').onclick=()=>busy('light');$('qHigh').onclick=()=>busy('high');
 
 // ---------- labels ----------
 const lab=(data.labels||[]).map(l=>{const d=document.createElement('div');d.textContent=l.name;$('lbl').appendChild(d);return {d,v:new THREE.Vector3(l.x,l.y+10,l.z)};});
 let showLabels=true;$('bLabels').onclick=e=>{showLabels=!showLabels;e.currentTarget.classList.toggle('on',showLabels);};
+function applyTrees(){const H=window.__eraseHidden;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.tree)continue;
+  for(const id of L.tree){if(H&&H.has(id))continue;try{L.mesh.setVisibleAt(id,showTrees);}catch(e){}}}window.__cullForce=true;}
+window.__trees=v=>{showTrees=v;$('bTrees').classList.toggle('on',v);applyTrees();};
+$('bTrees').onclick=()=>window.__trees(!showTrees);
 $('bShadow').onclick=e=>{sun.castShadow=!sun.castShadow;e.currentTarget.classList.toggle('on',sun.castShadow);};
 const pv=new THREE.Vector3();
 function drawLabels(){for(const l of lab){pv.copy(l.v).project(camera);const vis=showLabels&&!walking&&pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1.05;
@@ -833,8 +859,8 @@ window.__erase=(list)=>{if(list){strokes=list;saveLocal();rebuild();}return stro
 
 // screen-size culling: an object stays drawn while its radius / distance is above SZ (about 1 m at 90 m); big ones always
 let cullT=0;const SZ=.011;
-function cullSmall(){const L=LEVELS[current];if(!L||!L.cull)return;const C=L.cull,V=L.vis,p=camera.position,bm=L.mesh,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;
-  for(let i=0,k=0;i<C.length;i+=5,k++){const r=C[i+4];let v=1;if(r<12){const d=Math.hypot(C[i+1]-p.x,C[i+2]-p.y,C[i+3]-p.z);v=r>d*SZ?1:0;}if(H&&H.has(C[i]))v=0;
+function cullSmall(){const L=LEVELS[current];if(!L||!L.cull)return;const C=L.cull,V=L.vis,p=camera.position,bm=L.mesh,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;if(!L.treeSet||L.treeSet.size!==(L.tree||[]).length)L.treeSet=new Set(L.tree||[]);const TR=L.treeSet;
+  for(let i=0,k=0;i<C.length;i+=5,k++){const r=C[i+4];let v=1;if(r<12){const d=Math.hypot(C[i+1]-p.x,C[i+2]-p.y,C[i+3]-p.z);v=r>d*SZ?1:0;}if(H&&H.has(C[i]))v=0;if(!showTrees&&TR.has(C[i]))v=0;
     if(F||v!==V[k]){V[k]=v;try{bm.setVisibleAt(C[i],!!v);}catch(e){}}}}
 window.__cull=cullSmall;
 function frame(){const dt=Math.min(.05,clock.getDelta());
