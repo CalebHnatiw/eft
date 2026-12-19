@@ -93,7 +93,8 @@ body.circling canvas{cursor:crosshair}
 #poi .ic.qm{background:#ffd23f;color:#0b0c0d}
 #poi .ic.qk{background:#f2c14e;color:#0b0c0d;border-radius:3px}
 #layers .row,#finder,#quest,#route,#quality{display:none!important}
-#loading{position:fixed;inset:0;display:grid;place-items:center;font-size:20px;color:var(--dim);z-index:9;pointer-events:none}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:20px;color:var(--dim);z-index:9;pointer-events:none;text-align:center;padding:20px}
+#loading .lnote{font-size:15px;max-width:440px;line-height:1.4;opacity:.85}
 #layers,#erase,#notes{display:none!important}
 .wip{font-size:13px;letter-spacing:.6px;background:#e3b341;color:#111;padding:2px 8px;vertical-align:middle;margin-left:8px}
 </style>
@@ -166,7 +167,7 @@ body.circling canvas{cursor:crosshair}
   <small id="lNote"></small>
 </div>
 
-<div id="loading">Loading map…</div>
+<div id="loading"><span id="loadingT">Loading map…</span><small class="lnote">First load takes longer because the 3D shapes have to download to your browser. Later visits are quicker.</small></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -197,7 +198,7 @@ Object.assign(sun.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.35;
 scene.add(sun);scene.add(sun.target);
 
-const say=t=>{const l=$('loading');if(l)l.textContent=t;};
+const say=t=>{const l=$('loadingT');if(l)l.textContent=t;};
 async function getJSON(u,what){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);
   const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
