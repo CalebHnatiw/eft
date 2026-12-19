@@ -171,6 +171,7 @@ body.circling canvas{cursor:crosshair}
 
 <script type="module">
 import * as THREE from 'three';
+import * as EFT from '../lib/eftpack.js';
 import {MapControls} from 'three/addons/controls/MapControls.js';
 import {MeshBVH} from 'https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js';
 {
@@ -207,6 +208,9 @@ async function getJSON(u,what){const r=await fetch(u);if(!r.ok)throw new Error(u
   return JSON.parse(new TextDecoder().decode(b));}
 const unb64=s=>{const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out.buffer;};
 const data=await fetch('data.json').then(r=>r.json());
+// fast pack: read the manifest, then start every shape download at once (pack/, made by pack_map.mjs)
+const PB='pack/',PACK=await EFT.loadManifest(PB),PROG=EFT.progress(say);
+const DL={'0.10':EFT.startLevel(PACK,PB,'0.10',PROG)};
 const tjson={b64:''};const tbuf=new ArrayBuffer(0);
 // Streets has no terrain: ground.json = lowest walkable surface per 1 m cell, built from the street and floor meshes (decimetres)
 const GJ=await getJSON('ground.json','ground');const GH=new Int16Array(unb64(GJ.b64));
@@ -222,7 +226,7 @@ const PM={w:950,h:1100,r:null,g:null,b:null};
 try{const bmp=await createImageBitmap(await fetch('playmask.png').then(r=>r.blob()),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const cv=new OffscreenCanvas(PM.w,PM.h),cx=cv.getContext('2d');cx.drawImage(bmp,0,0);const px=cx.getImageData(0,0,PM.w,PM.h).data;
   PM.r=new Uint8Array(PM.w*PM.h);PM.g=new Uint8Array(PM.w*PM.h);PM.b=new Uint8Array(PM.w*PM.h);for(let i=0;i<PM.w*PM.h;i++){PM.r[i]=px[i*4];PM.g[i]=px[i*4+1];PM.b[i]=px[i*4+2];}}catch(e){}
-let VEG=new Set();try{VEG=new Set(await fetch('veg_0.10.json').then(r=>r.json()));}catch(e){}
+let VEG=new Set();   // filled from the pack's placements file
 let playTex=null;
 if(PM.r){const d=new Uint8Array(PM.w*PM.h*4);for(let i=0;i<PM.w*PM.h;i++){d[i*4]=PM.r[i];d[i*4+1]=PM.g[i];d[i*4+3]=255;}
   playTex=new THREE.DataTexture(d,PM.w,PM.h,THREE.RGBAFormat);playTex.magFilter=THREE.LinearFilter;playTex.minFilter=THREE.LinearFilter;playTex.needsUpdate=true;}
@@ -286,40 +290,41 @@ const LEVELS={light:{ratio:'0.10',mesh:null},high:{ratio:'0.30',mesh:null}};
 const LIN=new Float32Array(256).map((_,i)=>{const c=i/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}); // game colours are sRGB
 const mat=clipToPlay(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.05,flatShading:true,side:THREE.DoubleSide}),0);   // objects end where the ground ends
 async function buildLevel(L){
-  const inst=await getJSON(`inst_${L.ratio}.json`,'placements');
-  const ids=new Uint32Array(unb64(inst.ids)),M=new Float32Array(unb64(inst.m));
-  const TC=window.__testCenter;   // test harness only: [x,z,radius] keeps objects near one spot
-  const geos=[];let nv=0,ni=0;
-  for(let p=0;p<(inst.parts||1);p++){const geo=await getJSON(`geo_${L.ratio}_${p}.json`,`shapes ${p+1}/${inst.parts||1}`);
-    say('Preparing shapes…');
-    const P=new Uint16Array(unb64(geo.P)),C=new Uint8Array(unb64(geo.C)),IB=unb64(geo.I);let vo=0,io=0;
-    for(const m of geo.meta){const pos=new Float32Array(m.nv*3);
-      for(let k=0;k<m.nv;k++)for(let a=0;a<3;a++)pos[k*3+a]=m.lo[a]+P[(vo+k)*3+a]/65535*m.sc[a];
-      const col=new Float32Array(m.nv*3);for(let k=0;k<m.nv*3;k++)col[k]=LIN[C[vo*3+k]];
-      const idx=m.i16?new Uint32Array(new Uint16Array(IB,io,m.ni)):new Uint32Array(IB.slice(io,io+m.ni*4));
-      io+=m.i16?(m.ni*2+(m.ni%2?2:0)):m.ni*4;
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-      g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(idx,1));
-      g.userData.ns=m.ns??m.ni;geos.push(g);nv+=m.nv;ni+=m.ni;vo+=m.nv;}}
-  say('Placing objects…');
-  const bm=new THREE.BatchedMesh(inst.n,nv,ni,mat);bm.sortObjects=false;bm.castShadow=true;bm.receiveShadow=true;
-  const gid=geos.map(g=>bm.addGeometry(g));
-  const X=new THREE.Matrix4();let n=0;const BID=[];const CULL=[];
-  for(let k=0;k<inst.n;k++){const q=k*12;
-    if(TC&&Math.hypot(M[q+9]-TC[0],M[q+11]-TC[1])>TC[2])continue;
-    { const bs=geos[ids[k]].boundingSphere||(geos[ids[k]].computeBoundingSphere(),geos[ids[k]].boundingSphere),R=bs.radius*Math.hypot(M[q],M[q+3],M[q+6]),cx=M[q+9],cz=M[q+11];
-      // drop objects standing outside the playable area (big ones are tested across their size)
-      if(VEG.has(ids[k])){if(!inPlay(cx,cz,'b'))continue;}   // trees and bushes: trunk within 1 m of walkable ground
-      else if(!inPlay(cx,cz,'g')&&!(R>6&&[[R,0],[-R,0],[0,R],[0,-R]].some(([dx,dz])=>inPlay(cx+dx*.7,cz+dz*.7,'g'))))continue; }
-    X.set(M[q],M[q+1],M[q+2],M[q+9], M[q+3],M[q+4],M[q+5],M[q+10], M[q+6],M[q+7],M[q+8],M[q+11], 0,0,0,1);
-    const id=bm.addInstance(gid[ids[k]]);bm.setMatrixAt(id,X);n++;BID.push(id,M[q+9],M[q+11]);
-    {const bs=geos[ids[k]].boundingSphere,sc=Math.hypot(M[q],M[q+3],M[q+6]);const c=bs.center;
-      CULL.push(id,M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],M[q+3]*c.x+M[q+4]*c.y+M[q+5]*c.z+M[q+10],M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11],bs.radius*sc);}}
-  L.cull=new Float32Array(CULL);L.vis=new Uint8Array(CULL.length/5).fill(1);
-  L.bid=new Float32Array(BID);L.mesh=bm;L.stats={tris:ni/3,objects:n};L.geos=geos;L.ids=ids;L.M=M;L.n=inst.n;
-  // bounding spheres per model (local) for picking what is near the player
-  L.sph=geos.map(g=>{g.computeBoundingSphere();return g.boundingSphere;});
-  scene.add(bm);return bm;}
+  // every file of this level is already downloading (EFT.startLevel); shapes arrive biggest first, in parts
+  const dl=DL[L.ratio]||(DL[L.ratio]=EFT.startLevel(PACK,PB,L.ratio,EFT.progress(say)));
+  const lv=dl.lv,TC=window.__testCenter;   // test harness only: [x,z,radius] keeps objects near one spot
+  const I=EFT.decodeInst(await dl.inst);const ids=I.ids,M=I.M;VEG=new Set(I.veg);
+  const bm=new THREE.BatchedMesh(lv.n,lv.nv,lv.ni,mat);bm.sortObjects=false;bm.castShadow=true;bm.receiveShadow=true;
+  const geos=new Array(lv.geos),sph=new Array(lv.geos),gid=new Int32Array(lv.geos).fill(-1);
+  L.mesh=bm;L.geos=geos;L.sph=sph;L.ids=ids;L.M=M;L.n=lv.n;L.stats={tris:0,objects:0};
+  // placements grouped by shape, so each part adds exactly the objects whose shape just arrived
+  const cnt=new Uint32Array(lv.geos+1);for(let k=0;k<lv.n;k++)cnt[ids[k]+1]++;for(let g=0;g<lv.geos;g++)cnt[g+1]+=cnt[g];
+  const byG=new Uint32Array(lv.n),fill=cnt.slice();for(let k=0;k<lv.n;k++)byG[fill[ids[k]]++]=k;
+  const X=new THREE.Matrix4();let n=0,tris=0;const BID=[];const CULL=[];
+  let first;const firstPart=new Promise(r=>first=r);scene.add(bm);
+  (async()=>{for(let p=0;p<dl.parts.length;p++){
+      const part=await EFT.decodePart(await dl.parts[p]);
+      for(const s of part){const pos=new Float32Array(s.nv*3),col=new Float32Array(s.nv*3);
+        for(let k=0;k<s.nv;k++){const v=(s.vo+k)*4;for(let a=0;a<3;a++){pos[k*3+a]=s.lo[a]+s.P[v+a]/65535*s.sc[a];col[k*3+a]=LIN[s.C[v+a]];}}
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(s.I,1));
+        g.userData.ns=s.ns;g.computeBoundingSphere();geos[s.g]=g;sph[s.g]=g.boundingSphere;gid[s.g]=bm.addGeometry(g);tris+=s.ni/3;}
+      for(const s of part)for(let j=cnt[s.g];j<cnt[s.g+1];j++){const k=byG[j],q=k*12;
+        if(TC&&Math.hypot(M[q+9]-TC[0],M[q+11]-TC[1])>TC[2])continue;
+        const bs=sph[s.g],sc=Math.hypot(M[q],M[q+3],M[q+6]),R=bs.radius*sc,cx=M[q+9],cz=M[q+11];
+        // drop objects standing outside the playable area (big ones are tested across their size)
+        if(VEG.has(s.g)){if(!inPlay(cx,cz,'b'))continue;}   // trees and bushes: trunk within 1 m of walkable ground
+        else if(!inPlay(cx,cz,'g')&&!(R>6&&[[R,0],[-R,0],[0,R],[0,-R]].some(([dx,dz])=>inPlay(cx+dx*.7,cz+dz*.7,'g'))))continue;
+        X.set(M[q],M[q+1],M[q+2],M[q+9], M[q+3],M[q+4],M[q+5],M[q+10], M[q+6],M[q+7],M[q+8],M[q+11], 0,0,0,1);
+        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);n++;BID.push(id,cx,cz);
+        {const c=bs.center;CULL.push(id,M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],M[q+3]*c.x+M[q+4]*c.y+M[q+5]*c.z+M[q+10],M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11],bs.radius*sc);}}
+      L.bid=new Float32Array(BID);L.stats={tris,objects:n};
+      {const ov=L.vis,nv2=new Uint8Array(CULL.length/5).fill(1);if(ov)nv2.set(ov.subarray(0,Math.min(ov.length,nv2.length)));L.cull=new Float32Array(CULL);L.vis=nv2;window.__cullForce=true;}
+      if(LEVELS[current]===L){note();window.__eraseRebuild?.();}
+      if(p===0)first();
+      await EFT.breathe();}
+    L.complete=true;})().catch(e=>{console.error(e);first();});
+  await firstPart;return bm;}
 let current='light';
 function note(){const L=LEVELS[current];$('qNote').textContent=L.stats?`${L.stats.objects.toLocaleString()} objects · ${Math.round(L.stats.tris/1000).toLocaleString()}k triangles`:'';}
 async function setQuality(q){
@@ -328,7 +333,7 @@ async function setQuality(q){
   for(const k in LEVELS)if(LEVELS[k].mesh)LEVELS[k].mesh.visible=k===q;
   current=q;$('qLight').classList.toggle('on',q==='light');$('qHigh').classList.toggle('on',q==='high');note();window.__eraseRebuild?.();return true;}
 await setQuality('light');
-{const l=$('loading');if(l)l.remove();}
+{const l=$('loading');if(l)l.remove();}   // the first part (ground, roads, big buildings) is in; the rest fills in while you look around
 const busy=async q=>{const lo=document.createElement('div');lo.id='loading';document.body.appendChild(lo);await setQuality(q);lo.remove();};
 $('qLight').onclick=()=>busy('light');$('qHigh').onclick=()=>busy('high');
 
@@ -440,7 +445,7 @@ const CR=45;
 function buildCollision(at){
   const L=LEVELS[current];if(!L||!L.geos)return;
   const out=[];const c=new THREE.Vector3(),v=new THREE.Vector3();
-  for(let k=0;k<L.n;k++){const q=k*12,M=L.M,g=L.geos[L.ids[k]],sp=L.sph[L.ids[k]];
+  for(let k=0;k<L.n;k++){const q=k*12,M=L.M,g=L.geos[L.ids[k]],sp=L.sph[L.ids[k]];if(!g||!sp)continue;
     const sx=Math.hypot(M[q],M[q+3],M[q+6]),sy=Math.hypot(M[q+1],M[q+4],M[q+7]),sz=Math.hypot(M[q+2],M[q+5],M[q+8]);
     c.copy(sp.center);const cx=M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],cz=M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11];
     if(Math.hypot(cx-at.x,cz-at.z)-sp.radius*Math.max(sx,sy,sz)>CR)continue;
