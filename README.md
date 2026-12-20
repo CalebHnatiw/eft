@@ -7,7 +7,7 @@ Free interactive 3D help maps for Escape from Tarkov, made by Caleb Hnatiw.
 | Map | Status |
 |---|---|
 | Customs | Live: boss spawns, PMC and scav spawns, exfils, every loot spot, item search, quests, routes |
-| Streets of Tarkov | Work in progress: walkable 3D city, spawns and loot coming |
+| Streets of Tarkov | Work in progress: walkable 3D city with spawns, exfils, loot, item search, quests and routes |
 | Every other map | Coming soon |
 
 ## Editing the site

@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Streets of Tarkov 3D map (work in progress)</title>
-<meta name="claude:search" content="A 3D viewer of a game-style city map rebuilt from the game's own scene layout: apartment blocks, shops, a mall, streets, vehicles, fences and trees as simplified versions of their real shapes, at their real positions, with doors shown open and small clutter left out. Orbit or pan over it like a map, or walk through it at eye height, fly, or walk with collisions and climb stairs.">
+<title>Streets of Tarkov 3D map: spawns, loot, quests, routes</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0c0d;--panel:rgba(16,17,19,.92);--ink:#e8e6e1;--dim:#9a9890;--line:#2a2d31;--acc:#e3b341}
 *{box-sizing:border-box;min-width:0}
@@ -19,6 +18,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;600&display=swap">
+<style>.wip{font-size:13px;letter-spacing:.6px;background:#e3b341;color:#111;padding:2px 8px;vertical-align:middle;margin-left:8px}</style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -93,7 +93,6 @@ body.circling canvas{cursor:crosshair}
 #quest .sugg button{display:block;width:100%;text-align:left;min-height:28px;padding:3px 8px;font-size:13px;margin-top:3px}
 #poi .ic.qm{background:#ffd23f;color:#0b0c0d}
 #poi .ic.qk{background:#f2c14e;color:#0b0c0d;border-radius:3px}
-#layers .row,#finder,#quest,#route,#quality{display:none!important}
 #loading{position:fixed;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none;padding:20px}
 #loading .lcard{width:min(460px,100%);background:#fff;color:#000;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:18px 20px;font-family:'Space Grotesk',sans-serif}
 #loading .lcard h2{margin:0 0 8px;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1.1;text-transform:uppercase;letter-spacing:-.5px}
@@ -105,10 +104,8 @@ body.circling canvas{cursor:crosshair}
 #loading .lmsg{margin-top:10px;font-size:13px;color:#555}
 #ldMini{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));background:#fff;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:8px 12px;z-index:8;pointer-events:none;font:600 13px 'Space Grotesk',sans-serif}
 #ldMini .lbar{height:12px;border-width:2px}#ldMini .lpct{min-width:40px;text-align:right}
-#layers,#erase,#notes{display:none!important}
-.wip{font-size:13px;letter-spacing:.6px;background:#e3b341;color:#111;padding:2px 8px;vertical-align:middle;margin-left:8px}
 </style>
-<div class="hud" id="title"><h1>Streets of Tarkov <span class="wip">WORK IN PROGRESS</span></h1><p>Fan-made help map for Escape from Tarkov. Not affiliated with Battlestate Games. Spawns, loot and routes are still being added.</p></div>
+<div class="hud" id="title"><h1>Streets of Tarkov <span class="wip">WORK IN PROGRESS</span></h1><p>Fan-made help map for Escape from Tarkov. Not affiliated with Battlestate Games.</p></div>
 <div class="hud" id="tools">
   <button id="bWalk" title="Walk at eye height: W A S D to move, drag to look, Shift to run">Walk</button>
   <button id="bFly" hidden title="Fly freely (F). Space up, C down">Fly</button>
@@ -121,7 +118,7 @@ body.circling canvas{cursor:crosshair}
   <button id="bReset">Reset view</button>
 </div>
 <div class="hud" id="quality">Quality
-  <div class="seg"><button id="qLight" class="on" title="Big models at 10%; small models and wall panels kept whole">Light · 10%</button><button id="qHigh" title="25 to 40% detail, heavier on the computer">Detailed · 25–40%</button></div>
+  <div class="seg"><button id="qLight" class="on" title="Faster: repeated models simplified, small things hidden at a distance">Light</button><button id="qHigh" title="Looks better: more shape on every model, small things drawn twice as far. Heavier on the computer">Detailed</button></div>
   <small id="qNote"></small>
 </div>
 <div class="hud" id="info"><span id="pos">–</span><br><span id="help">Left drag move · right drag rotate · wheel zoom</span></div>
@@ -129,14 +126,14 @@ body.circling canvas{cursor:crosshair}
 <div id="poi"></div>
 <div class="hud" id="layers">Map info
   <div class="row">
-    <button id="lBoss" title="Where each boss can spawn: the boss's zones from the server config, points and radius from the game files"><span class="key" style="background:#e0473b"></span>Boss spawns</button>
+    <button id="lBoss" title="Where each boss can spawn"><span class="key" style="background:#e0473b"></span>Boss spawns</button>
     <div class="sub" id="sBoss"></div>
-    <button id="lSnipe" title="Sniper scav spawn points from the game files"><span class="key" style="background:#e6d35a"></span>Sniper scavs</button>
-    <button id="lPmc" title="Every PMC spawn point in the game files: where real players load in"><span class="key" style="background:#4da3ff"></span>PMC spawns</button>
+    <button id="lSnipe" title="Sniper scav spawn points"><span class="key" style="background:#e6d35a"></span>Sniper scavs</button>
+    <button id="lPmc" title="Every PMC spawn point: where real players load in"><span class="key" style="background:#4da3ff"></span>PMC spawns</button>
     <div class="sub" id="sPmc"></div>
-    <button id="lScav" title="Every scav spawn zone in the game files: player scavs and AI scavs"><span class="key" style="background:#d9a05b"></span>Scav spawns</button>
+    <button id="lScav" title="Every scav spawn zone: player scavs and AI scavs"><span class="key" style="background:#d9a05b"></span>Scav spawns</button>
     <div class="sub" id="sScav"></div>
-    <button id="lExfil" title="Every exfil and transit point in the game file, with its name"><span class="key" style="background:#58c46b"></span>Exfils</button>
+    <button id="lExfil" title="Every exfil and transit point, with its name"><span class="key" style="background:#58c46b"></span>Exfils</button>
     <div class="sub" id="sExfil"></div>
     <button id="lLoot" title="Every loot spawn: containers, stashes, gun racks and loose loot (floor, shelf and table spawns)"><span class="key" style="background:#e3b341"></span>Loot spawns</button>
     <div class="sub" id="sLoot"></div>
@@ -162,19 +159,6 @@ body.circling canvas{cursor:crosshair}
       <button id="rSafe" class="on"><span><span class="key" style="background:#38d39f"></span> Safer, along the edge</span><span id="rSafeD"></span></button>
       <button id="rClear">Clear route</button>
     </div>
-  </div>
-  <div id="erase">Erase brush
-    <button id="eBrush" style="width:100%;margin-top:4px" title="Paint over ground and objects to remove them right away">Paint to erase</button>
-    <label class="esz">Brush size <input id="eSize" type="range" min="1" max="30" step="1" value="6"> <span id="eSizeV">6 m</span></label>
-    <div class="hint" id="eHint">Paint over anything you want gone. It disappears as you paint and stays gone. Objects whose middle you paint over vanish whole.</div>
-    <div class="nbtns"><button id="eUndo">Undo</button><button id="eReset">Restore all</button></div>
-  </div>
-  <div id="notes">Point things out to Claude
-    <button id="nDraw" style="width:100%;margin-top:4px" title="Hold the mouse button and draw on the map. Draw as many marks as you like">Draw on the map</button>
-    <div class="hint" id="nHint"></div>
-    <div id="nList"></div>
-    <div class="nbtns" id="nBtns" hidden><button id="nCopy">Copy for Claude</button><button id="nClear">Clear all</button></div>
-  </div>
   <small id="lNote"></small>
 </div>
 
@@ -182,12 +166,12 @@ body.circling canvas{cursor:crosshair}
 
 <script type="module">
 import * as THREE from 'three';
-import * as EFT from '../lib/eftpack.js';
+import * as EFT from '../lib/eftpack.js?v=750aac1b';
 import {MapControls} from 'three/addons/controls/MapControls.js';
 import {MeshBVH} from 'https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js';
 {
 const $=id=>document.getElementById(id);
-var PRE10='(pre-1.0 odds, could be different since the 1.0 release)';   // every loot chance comes from pre-1.0 data (SPT 3.11 = EFT 0.16.1)
+var PRE10='(pre-1.0 odds, could be different since the 1.0 release)';   // every loot chance is from before the 1.0 release
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true});   // log depth: no far-away flicker between roads, floors and ground
 const TEST=location.hash==='#test';
@@ -219,7 +203,7 @@ const PERF=(()=>{let gpu='';try{const gl=renderer.getContext(),e=gl.getExtension
 window.__perf=PERF;
 sun.shadow.mapSize.set(PERF.strong?4096:2048,PERF.strong?4096:2048);if(PERF.weak)sun.castShadow=false;
 // important things never hidden by size (Caleb, 2026-12-19): roofs, buildings, walls, vehicles, tanks, trains (keep_0.10.json or the pack's list)
-let KEEP=new Set();try{KEEP=new Set(await fetch('keep_0.10.json').then(r=>r.ok?r.json():[]));}catch(e){}
+let KEEP=new Set();   // filled from the pack's placements file
 PERF.pr=TEST?1:PERF.weak?1:Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(PERF.pr);renderer.shadowMap.autoUpdate=false;
 const wake=n=>{PERF.dirty=Math.max(PERF.dirty,n||20);};window.__wake=wake;
 // speed check: draw n frames now and wait for the GPU, returns ms per frame (window.__bench(10))
@@ -256,13 +240,16 @@ const say=(t,f)=>{const l=$('loading');
   if(!b){b=document.createElement('div');b.id='ldMini';b.innerHTML='<div class="lrow"><span>Loading the rest</span><div class="lbar"><div class="lfill"></div></div><span class="lpct">0%</span></div>';document.body.appendChild(b);}
   const p=Math.floor(f*100);b.querySelector('.lfill').style.width=p+'%';b.querySelector('.lpct').textContent=p+'%';};
 const ldCard=t=>{let l=$('loading');if(!l){l=document.createElement('div');l.id='loading';document.body.appendChild(l);}l.innerHTML=CARD(t);};
+// the JSON loader's byte counting is not used with the fast loader (eftpack counts the bytes)
+const LD={got:0,total:0};const ldTick=()=>{},ldPct=()=>{},ldSizes=async()=>0,ldStart=t=>ldCard(t);
 async function getJSON(u,what){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);
   const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    say(`Loading ${what}… ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`);}
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;LD.got+=value.length;ldTick();
+    say(`Downloading ${what}… ${(got/1e6).toFixed(1)}${total?' / '+(total/1e6).toFixed(1):''} MB`);}
   const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length;}
   return JSON.parse(new TextDecoder().decode(b));}
 const unb64=s=>{const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out.buffer;};
+ldStart('Loading Streets of Tarkov',await ldSizes(['ground.json','inst_0.10.json','geo_0.10_0.json','geo_0.10_1.json','geo_0.10_2.json','geo_0.10_3.json','geo_0.10_4.json']));
 const data=await fetch('data.json').then(r=>r.json());
 // fast pack: read the manifest, then start every shape download at once (pack/, made by pack_map.mjs)
 const PB='pack/',PACK=await EFT.loadManifest(PB),PROG=EFT.progress(say);
@@ -271,7 +258,7 @@ const tjson={b64:''};const tbuf=new ArrayBuffer(0);
 // Streets has no terrain: ground.json = lowest walkable surface per 1 m cell, built from the street and floor meshes (decimetres)
 const GJ=await getJSON('ground.json','ground');const GH=new Int16Array(unb64(GJ.b64));
 
-// ---------- terrain (full resolution from the game; three x = -Unity x, z = Unity z) ----------
+// ---------- terrain ----------
 const tiles=data.tiles.map(t=>({...t,h:new Uint16Array(tbuf,t.off,t.n*t.n)}));
 function heightAt(x,z){{const i=Math.floor(x-GJ.x0),j=Math.floor(z-GJ.z0);if(i>=0&&j>=0&&i<GJ.nx&&j<GJ.nz)return GH[j*GJ.nx+i]/10;return 0;}x=-x;for(const t of tiles){const d=t.size/(t.n-1);const u=(x-t.x0)/d,v=(z-t.z0)/d;
   if(u<0||v<0||u>t.n-1||v>t.n-1)continue;const i=Math.min(t.n-2,Math.floor(u)),j=Math.min(t.n-2,Math.floor(v)),fx=u-i,fy=v-j,h=t.h,n=t.n;
@@ -282,6 +269,7 @@ const PM={w:950,h:1100,r:null,g:null,b:null};
 try{const bmp=await createImageBitmap(await fetch('playmask.png').then(r=>r.blob()),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const cv=new OffscreenCanvas(PM.w,PM.h),cx=cv.getContext('2d');cx.drawImage(bmp,0,0);const px=cx.getImageData(0,0,PM.w,PM.h).data;
   PM.r=new Uint8Array(PM.w*PM.h);PM.g=new Uint8Array(PM.w*PM.h);PM.b=new Uint8Array(PM.w*PM.h);for(let i=0;i<PM.w*PM.h;i++){PM.r[i]=px[i*4];PM.g[i]=px[i*4+1];PM.b[i]=px[i*4+2];}}catch(e){}
+let TREES=new Set();   // filled from the pack's placements file   // Trees toggle (Caleb, 2026-12-19)
 let VEG=new Set();   // filled from the pack's placements file
 let playTex=null;
 if(PM.r){const d=new Uint8Array(PM.w*PM.h*4);for(let i=0;i<PM.w*PM.h;i++){d[i*4]=PM.r[i];d[i*4+1]=PM.g[i];d[i*4+3]=255;}
@@ -345,13 +333,11 @@ for(const w of data.water||[]){const c=new THREE.Vector3(w[0],w[1],w[2]),a=new T
 const LEVELS={light:{ratio:'0.10',mesh:null},high:{ratio:'0.30',mesh:null}};
 const LIN=new Float32Array(256).map((_,i)=>{const c=i/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}); // game colours are sRGB
 const mat=clipToPlay(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.05,flatShading:true,side:THREE.DoubleSide}),0);   // objects end where the ground ends
-let TREES=new Set();try{TREES=new Set(await fetch('trees_0.10.json').then(r=>r.json()));}catch(e){}   // Trees toggle (Caleb, 2026-12-19)
-let showTrees=true;
 async function buildLevel(L){
   // every file of this level is already downloading (EFT.startLevel); shapes arrive biggest first, in parts
   const dl=DL[L.ratio]||(DL[L.ratio]=EFT.startLevel(PACK,PB,L.ratio,EFT.progress(say)));
   const lv=dl.lv,TC=window.__testCenter;   // test harness only: [x,z,radius] keeps objects near one spot
-  const I=EFT.decodeInst(await dl.inst);if(I.lists&&I.lists.keep)KEEP=new Set(I.lists.keep);const ids=I.ids,M=I.M;VEG=new Set(I.veg);
+  const I=EFT.decodeInst(await dl.inst);if(I.lists&&I.lists.keep)KEEP=new Set(I.lists.keep);const ids=I.ids,M=I.M;VEG=new Set(I.veg);if(I.lists&&I.lists.trees)TREES=new Set(I.lists.trees);
   const bm=new THREE.BatchedMesh(lv.n,lv.nv,lv.ni,mat);bm.sortObjects=false;bm.castShadow=true;bm.receiveShadow=true;
   const geos=new Array(lv.geos),sph=new Array(lv.geos),gid=new Int32Array(lv.geos).fill(-1);
   L.mesh=bm;L.geos=geos;L.sph=sph;L.ids=ids;L.M=M;L.n=lv.n;L.stats={tris:0,objects:0};
@@ -374,11 +360,11 @@ async function buildLevel(L){
         if(VEG.has(s.g)){if(!inPlay(cx,cz,'b'))continue;}   // trees and bushes: trunk within 1 m of walkable ground
         else if(!inPlay(cx,cz,'g')&&!(R>6&&[[R,0],[-R,0],[0,R],[0,-R]].some(([dx,dz])=>inPlay(cx+dx*.7,cz+dz*.7,'g'))))continue;
         X.set(M[q],M[q+1],M[q+2],M[q+9], M[q+3],M[q+4],M[q+5],M[q+10], M[q+6],M[q+7],M[q+8],M[q+11], 0,0,0,1);
-        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);perfAdd(L,bm,id,X,KEEP.has(s.g));n++;if(TREES.has(s.g)){(L.tree||(L.tree=[])).push(id);if(!showTrees)bm.setVisibleAt(id,false);}BID.push(id,cx,cz);
+        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);perfAdd(L,bm,id,X,KEEP.has(s.g));n++;if(TREES.has(s.g))(L.tree||(L.tree=[])).push(id);BID.push(id,cx,cz);
         {const c=bs.center;CULL.push(id,M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],M[q+3]*c.x+M[q+4]*c.y+M[q+5]*c.z+M[q+10],M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11],bs.radius*sc);}}
       L.bid=new Float32Array(BID);L.stats={tris,objects:n};
       {const ov=L.vis,nv2=new Uint8Array(CULL.length/5).fill(1);if(ov)nv2.set(ov.subarray(0,Math.min(ov.length,nv2.length)));L.cull=new Float32Array(CULL);L.vis=nv2;window.__cullForce=true;}
-      if(LEVELS[current]===L){note();window.__eraseRebuild?.();}
+      if(LEVELS[current]===L){note();window.__eraseRebuild?.();}try{applyTrees();}catch(e){}
       if(p===0)first();
       await EFT.breathe();}
     L.complete=true;})().catch(e=>{console.error(e);first();});
@@ -389,15 +375,18 @@ async function setQuality(q){
   const L=LEVELS[q];
   if(!L.mesh){try{await buildLevel(L);}catch(e){$('qNote').textContent='Detailed mode isn’t built yet.';return false;}}
   for(const k in LEVELS)if(LEVELS[k].mesh)LEVELS[k].mesh.visible=k===q;
-  current=q;$('qLight').classList.toggle('on',q==='light');$('qHigh').classList.toggle('on',q==='high');note();window.__eraseRebuild?.();return true;}
+  current=q;$('qLight').classList.toggle('on',q==='light');$('qHigh').classList.toggle('on',q==='high');note();window.__eraseRebuild?.();applyTrees();return true;}
 await setQuality('light');
 {const l=$('loading');if(l)l.remove();}   // the first part (ground, roads, big buildings) is in; the rest fills in while you look around
-const busy=async q=>{if(!LEVELS[q].mesh)ldCard(q==='high'?'Loading Detailed quality':'Loading Light quality');await setQuality(q);$('loading')?.remove();};
+const busy=async q=>{const L=LEVELS[q];
+  if(!L.mesh){const parts=q==='high'?6:5;ldStart(q==='high'?'Loading Detailed quality':'Loading Light quality',await ldSizes([`inst_${L.ratio}.json`,...Array.from({length:parts},(_,i)=>`geo_${L.ratio}_${i}.json`)]));}
+  await setQuality(q);ldPct(100);$('loading')?.remove();};
 $('qLight').onclick=()=>busy('light');$('qHigh').onclick=()=>busy('high');
 
 // ---------- labels ----------
 const lab=(data.labels||[]).map(l=>{const d=document.createElement('div');d.textContent=l.name;$('lbl').appendChild(d);return {d,v:new THREE.Vector3(l.x,l.y+10,l.z)};});
 let showLabels=true;$('bLabels').onclick=e=>{showLabels=!showLabels;e.currentTarget.classList.toggle('on',showLabels);};
+let showTrees=true;
 function applyTrees(){const H=window.__eraseHidden;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.tree)continue;
   for(const id of L.tree){if(H&&H.has(id))continue;try{L.mesh.setVisibleAt(id,showTrees);}catch(e){}}}window.__cullForce=true;}
 window.__trees=v=>{showTrees=v;$('bTrees').classList.toggle('on',v);applyTrees();};
@@ -409,7 +398,7 @@ function drawLabels(){for(const l of lab){pv.copy(l.v).project(camera);const vis
   l.d.style.display=vis?'':'none';if(vis){l.d.style.left=((pv.x+1)/2*innerWidth)+'px';l.d.style.top=((1-pv.y)/2*innerHeight)+'px';}}}
 
 
-// ---------- map info: bosses, exfils, loot (pois.json, from the game's scene files) ----------
+// ---------- map info: bosses, exfils, loot (pois.json) ----------
 let pois=null;try{pois=await fetch('pois.json').then(r=>r.json());}catch(e){}
 const EXK={pmc:['PMC','#58c46b','P'],scav:['Scav','#5aa9e6','S'],shared:['Co-op','#c98be8','C'],secret:['Secret','#e3b341','★'],transit:['Transit','#b48cf0','T']};
 const LTK={safe:['Safe','#e3b341','$'],pc:['PC','#7fd0e0','▣'],cash:['Cash register','#9ad16b','¢'],weapon:['Weapon crate','#d98c4a','W'],gun:['Gun rack / safe','#e06c4a','G'],
@@ -427,7 +416,7 @@ const SP_ON=new Set(['pmc','coop']),SC_ON=new Set(['both','ai']);
 if(pois){
   for(const e of pois.exfils){const k=EXK[e.kind]||EXK.pmc;addMark('exfil',e.kind,e.p,e.name,k[2],k[1],'',false,`${e.name} · ${k[0]} exfil`);}
   // bosses: each point belongs to a zone; a boss toggle shows the points of its zones
-  const BOSS_ON=new Set(['reshala']);const OTHER={id:'other',name:'Other boss-flag points',color:'#8a8f96',note:'marked boss-capable in the file but no boss uses them in the current config (events)',zones:[]};
+  const BOSS_ON=new Set(['kaban','kollontay']);const OTHER={id:'other',name:'Other boss-flag points',color:'#8a8f96',note:'marked boss-capable in the file but no boss uses them in the current config (events)',zones:[]};
   const bl=[...(pois.bosses||[])].sort((a,b)=>b.zones.length-a.zones.length);
   const zoneBoss=z=>bl.filter(b=>b.zones.includes(z));
   const bpts=[];
@@ -456,11 +445,11 @@ if(pois){
   __bossRefresh();
   for(const q of bpts)q.m.bossRef=q;for(const l of zlab)l.m.bossRef=l;
   let SPW=null;try{SPW=await fetch('spawns.json').then(r=>r.json());}catch(e){}
-  if(SPW){for(const q of SPW.pmc){const k=SPK[q.k];const nn=q.n>1?` (${q.n} spots here)`:'';addMark('pmc',q.k,q.p,'PMC spawn'+(q.k==='coop'?' (co-op)':'')+nn,k[2],k[1],'',true,`PMC spawn${q.k==='coop'?' for co-op groups':''}${nn}\nyou load in on one of the spots a few metres apart${q.g?'\nspawn group: '+q.g+' side':''}\nfrom the installed game files`);}
-    for(const q of SPW.scav){const k=SCK[q.k];addMark('scav',q.k,q.p,'Scav spawn · '+q.w,k[2],k[1],'',true,`Scav spawn zone (${q.z})\nwho: ${q.w}${q.r?'\nAI scavs appear within about '+q.r+' m of this point':''}\nfrom the installed game files`);}}
-  for(const sn of pois.snipers||[]){addMark('snipe','pt',sn.p,sn.name,'⌖','#e6d35a','',false,sn.name+' (spawn point from the game files)');}
+  if(SPW){for(const q of SPW.pmc){const k=SPK[q.k];const nn=q.n>1?` (${q.n} spots here)`:'';addMark('pmc',q.k,q.p,'PMC spawn'+(q.k==='coop'?' (co-op)':'')+nn,k[2],k[1],'',true,`PMC spawn${q.k==='coop'?' for co-op groups':''}${nn}\nyou load in on one of the spots a few metres apart${q.g?'\nspawn group: '+q.g+' side':''}`);}
+    for(const q of SPW.scav){const k=SCK[q.k];addMark('scav',q.k,q.p,'Scav spawn · '+q.w,k[2],k[1],'',true,`Scav spawn zone (${q.z})\nwho: ${q.w}${q.r?'\nAI scavs appear within about '+q.r+' m of this point':''}`);}}
+  for(const sn of pois.snipers||[]){addMark('snipe','pt',sn.p,sn.name,'⌖','#e6d35a','',false,sn.name+' (spawn point)');}
 
-  // every loot spawn (loot.json): containers and stashes from the scene files, loose loot from the server loot tables
+  // every loot spawn (loot.json): containers, stashes and loose loot
   let LT=null;try{LT=await fetch('loot.json').then(r=>r.json());}catch(e){}window.__LT=LT;
   if(LT){for(const k of Object.keys(LTK))delete LTK[k];LOOT_ON.clear();
     for(const [k,l,c,i] of LT.cats){LTK[k]=[l,c,i];if(k.startsWith('c_'))LOOT_ON.add(k);}
@@ -480,7 +469,7 @@ if(pois){
   const tog=(btn,layer,subId)=>{$(btn).onclick=e=>{layerOn[layer]=!layerOn[layer];e.currentTarget.classList.toggle('on',layerOn[layer]);if(subId)$(subId).classList.toggle('show',layerOn[layer]);
     if(layer==='boss')ringGrp.visible=layerOn.boss;};};
   tog('lBoss','boss','sBoss');tog('lSnipe','snipe');tog('lExfil','exfil','sExfil');tog('lLoot','loot','sLoot');tog('lPmc','pmc','sPmc');tog('lScav','scav','sScav');
-  $('lNote').textContent='Spawn points from the game files. Boss zones show the general area a boss can spawn in, not where he is. Boss chances are from live trackers (16 Dec 2026) and change often. Which exfils are open is decided each raid.';
+  $('lNote').textContent='Boss zones show the general area a boss can spawn in, not where he is. Boss chances are from live trackers (16 Dec 2026) and change often. Which exfils are open is decided each raid.';
 }else{$('layers').firstChild.textContent='Edit tools';}
 const pq=new THREE.Vector3();
 function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){let vis=layerOn[m.layer]&&(m.layer==='you'||m.layer==='goal'||m.layer==='find'||(m.layer==='exfil'?EX_ON.has(m.sub):m.layer==='loot'?LOOT_ON.has(m.sub):m.layer==='pmc'?SP_ON.has(m.sub):m.layer==='scav'?SC_ON.has(m.sub):m.bossRef?m.bossRef.on:true));
@@ -574,8 +563,8 @@ window.__key=(code,down)=>{keys[code]=down?1:0;};window.__down=(x,z,y0=10)=>{con
 // ---------- loop ----------
 const clock=new THREE.Clock(),dir=new THREE.Vector3();
 
-// ---------- route planner: walkability grid nav.png (0.5 m cells, built from the game geometry) ----------
-const NW=3080,NH=1700,NX0=-920,NZ0=-430,NC=.5;
+// ---------- route planner: walkability grid nav.png (0.5 m cells) ----------
+const NW=1900,NH=2200,NX0=-500,NZ0=-400,NC=.5;   // Streets nav frame
 let NAV=null,EDGE=null;
 async function loadNav(){if(NAV)return NAV;
   const blob=await fetch('nav.png').then(r=>{if(!r.ok)throw new Error('nav');return r.blob();});
@@ -603,11 +592,31 @@ function snap(x,z){const [c0,r0]=cellOf(x,z);for(let rad=0;rad<200;rad++){let be
 function dangerField(){const D=new Float32Array(NW*NH);for(const b of (pois&&pois.boss)||[]){if(!(pois.bosses||[]).some(x=>x.zones.includes(b.zone)))continue;
   const [c0,r0]=cellOf(b.p[0],b.p[2]),R=Math.ceil((b.r+25)/NC);for(let r=Math.max(0,r0-R);r<Math.min(NH,r0+R);r++)for(let c=Math.max(0,c0-R);c<Math.min(NW,c0+R);c++){
     const d=Math.hypot(r-r0,c-c0)*NC;if(d<b.r+25)D[r*NW+c]=Math.max(D[r*NW+c],d<b.r?2.5:1.2);}}return D;}
-let DANGER=null;
+let DANGER=null,LOOTD=null;
+// safer route (Caleb, 2026-12-19): most players fight in the middle and around valuable loot, so the safer route keeps to
+// the outer streets (cost rises steeply with distance from the map edge) and avoids high-value loot clusters
+function lootField(){const D=new Float32Array(NW*NH);const W={safe:3,pc:1.2,weapon:1.5,gun:1.5,cash:1,supply:1.5,body:0.5,jacket:0.6,med:0.8,ammo:0.8};
+  const pts=[];for(const l of (pois&&pois.loot)||[])if(W[l.cat])pts.push([l.p[0],l.p[2],W[l.cat]]);
+  const LT=window.__LT;if(LT)for(const l of LT.pts)if(l.c==='l_key'||l.c==='l_weapon'||l.c==='l_special')pts.push([l.p[0],l.p[2],0.8]);
+  const S=25,R=Math.ceil(2.2*S/NC);
+  for(const [x,z,w] of pts){const [c0,r0]=cellOf(x,z);for(let r=Math.max(0,r0-R);r<Math.min(NH,r0+R);r+=2)for(let c=Math.max(0,c0-R);c<Math.min(NW,c0+R);c+=2){
+    const d=Math.hypot(r-r0,c-c0)*NC;if(d>2.2*S)continue;const a=w*Math.exp(-d*d/(2*S*S));const k=r*NW+c;D[k]+=a;if(c+1<NW)D[k+1]+=a;if(r+1<NH){D[k+NW]+=a;if(c+1<NW)D[k+NW+1]+=a;}}}
+  for(let i=0;i<D.length;i++)D[i]=Math.min(4,D[i]*0.35);return D;}
+// hot zones (Caleb marks them): inside a zone is very costly for both routes, a ring around it costs a little
+let HOTZ=[];
+// HOTIN = 1 inside a zone; HOTR = 0..1 in a 35 m buffer around it (1 at the zone's edge).
+// Safer route (Caleb, 2026-12-19): hot zones are close to no-go, it crosses one only when there is no other way.
+// Fast route: mild avoidance only.
+let HOTIN=new Uint8Array(NW*NH),HOTR=new Float32Array(NW*NH);const HB=35;
+function hotField(){HOTIN=new Uint8Array(NW*NH);HOTR=new Float32Array(NW*NH);for(const h of HOTZ){const [c0,r0]=cellOf(h.x,h.z),R=Math.ceil((h.r+HB)/NC);
+  for(let r=Math.max(0,r0-R);r<Math.min(NH,r0+R);r++)for(let c=Math.max(0,c0-R);c<Math.min(NW,c0+R);c++){const d=Math.hypot(r-r0,c-c0)*NC,k=r*NW+c;
+    if(d<h.r)HOTIN[k]=1;else if(d<h.r+HB)HOTR[k]=Math.max(HOTR[k],1-(d-h.r)/HB);}}}
+hotField();
 function astar(s,g,safe){const N=NW*NH,G=new Float32Array(N).fill(Infinity),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
   const {cls,clr}=NAV;const gr=Math.floor(g/NW),gc=g%NW;
   const cost=k=>{let v=1;if(cls[k]===4)return 12;if(cls[k]===5)v+=3;if(cls[k]===2)v+=8;if(clr[k]<2)v+=0.8;else if(clr[k]<3)v+=0.25;
-    if(safe){const e=EDGE[k]*NC;v+=3.2*Math.min(Math.max(e-20,0),130)/130+(e<10?1.5*(10-e)/10:0)+DANGER[k];}return v;};
+    if(safe)v+=(HOTIN[k]?250:0)+12*HOTR[k]*HOTR[k];   // Caleb's hot zones: only the safer route avoids them; the fast route stays the fastest (Caleb, 2026-12-19)
+    if(safe){const e=EDGE[k]*NC;v+=10*Math.min(Math.max(e-6,0),110)/110+(e<3?0.6*(3-e)/3:0)+DANGER[k]+LOOTD[k];}return v;};
   const h=k=>{const dr=Math.abs(Math.floor(k/NW)-gr),dc=Math.abs(k%NW-gc);return (Math.max(dr,dc)+0.4142*Math.min(dr,dc));};
   // binary heap
   let hk=new Int32Array(1<<20),hf=new Float32Array(1<<20),hn=0;
@@ -668,20 +677,23 @@ canvas.addEventListener('pointerup',e=>{if(!picking||walking||!downAt||Math.hypo
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);pickRay.setFromCamera(ndc,camera);const hit=pickRay.intersectObjects(terrMeshes,false)[0];if(!hit)return;
   const w=picking;stopPick();if(w==='goal')setGoal(hit.point.x,hit.point.z);else setMe(hit.point.x,hit.point.z);});
 exSel.onchange=()=>runRoutes();
+// hot zones: Caleb's own, baked in (hot.json); they only steer the safer route and are never drawn
+fetch('hot.json').then(r=>r.ok?r.json():[]).then(a=>{HOTZ=a.map((h,i)=>({id:'h'+i,...h}));hotField();}).catch(()=>{});
+window.__hot=()=>HOTZ;
 const showR=()=>{if(routes.fast)routes.fast.visible=$('rFast').classList.contains('on');if(routes.safe)routes.safe.visible=$('rSafe').classList.contains('on');};
 $('rFast').onclick=e=>{e.currentTarget.classList.toggle('on');showR();};$('rSafe').onclick=e=>{e.currentTarget.classList.toggle('on');showR();};
 $('rClear').onclick=()=>{stopPick();routeGrp.clear();routes={};me=null;goal=null;layerOn.you=false;layerOn.goal=false;exSel.value='';$('rRes').hidden=true;$('rMark').textContent='Mark where I am';$('rGoal').textContent='Mark where I want to go';hint(startHint());};
 async function runRoutes(){if(!me){hint('Now mark where you are on the map.');return;}
   if(mode==='exfil'&&exSel.value===''){hint('Now pick the exfil you have.');return;}if(mode==='spot'&&!goal){hint('Now mark where you want to go.');return;}
   const ex=mode==='exfil'?pois.exfils[+exSel.value]:{name:'your marked spot',p:[goal.x,0,goal.z]};hint('Finding routes…');window.__lastRoute={};const T0=performance.now();await new Promise(r=>setTimeout(r,30));
-  try{await loadNav();}catch(e){hint('Route data is missing.');return;}if(!DANGER)DANGER=dangerField();
-  const s=snap(me.x,me.z),g=snap(ex.p[0],ex.p[2]);if(s<0||g<0){hint(g<0&&s>=0&&mode==='spot'?'Your destination is outside the playable area. Move it onto open ground.':'That spot is outside the playable area.');return;}
+  try{await loadNav();}catch(e){hint('Route data is missing.');return;}if(!DANGER)DANGER=dangerField();if(!LOOTD)LOOTD=lootField();
+  const s=snap(me.x,me.z),g=snap(ex.p[0],ex.p[2]);window.__routeDbg={me:[me.x,me.z],ex:ex.p,s,g,sc:NAV.cls[s],gc:NAV.cls[g]};if(s<0||g<0){hint(g<0&&s>=0&&mode==='spot'?'Your destination is outside the playable area. Move it onto open ground.':'That spot is outside the playable area.');return;}
   routeGrp.clear();routes={};const res={};
   for(const [key,safe,col,w] of [['safe',true,0x38d39f,1.3],['fast',false,0xff3b30,1.0]]){const p=astar(s,g,safe);if(!p){res[key]=null;continue;}
     const {pts,len}=toPts(smooth(p));(window.__lastRoute=window.__lastRoute||{})[key]=pts.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]);const m=ribbon(pts,col,w,safe?0.35:0.5);routeGrp.add(m);routes[key]=m;res[key]=len;}
   if(!res.fast){hint(mode==='spot'?'No walkable route found between those spots. Try moving either marker onto open ground.':'No walkable route found from that spot. Try marking a spot on open ground.');$('rRes').hidden=true;return;}
   $('rFastD').textContent=Math.round(res.fast)+' m';$('rSafeD').textContent=res.safe?Math.round(res.safe)+' m':'–';$('rRes').hidden=false;showR();
-  window.__routeMs=performance.now()-T0;hint(`To ${ex.name}. Routes stay inside the map outline, avoid walls and deep water, and only vault where the climb is 0.4 m or less, counting ramps and objects right against a wall, never over barbed wire or invisible walls. Gaps 0.9 m or taller under a wall are crossed crouching. The safer one keeps near the edge of the map and away from boss areas.`);}
+  window.__routeMs=performance.now()-T0;hint(`To ${ex.name}. Routes stay inside the map outline, avoid walls and deep water, and only vault where the climb is 0.4 m or less, counting ramps and objects right against a wall, never over barbed wire or invisible walls. Gaps 0.9 m or taller under a wall are crossed crouching. The safer one keeps to the outer streets of the map, away from the middle, boss areas and valuable loot. The safer one stays out of your hot zones unless there is no other way. The fastest one ignores them.`);}
 window.__look=(x,y,z,tx,ty,tz)=>{exitWalk();camera.position.set(x,y,z);controls.target.set(tx,ty,tz);controls.update();};
 // ---------- find an item: every spot an item can spawn (loot_items.json, built by build_loot.py) ----------
 let FI=null,findMk=[];const PRE10S='(pre-1.0, may differ now)';
@@ -706,7 +718,7 @@ function showItem(i){const LT=window.__LT;if(!LT)return;clearFind();fSug.innerHT
   $('fClear').onclick=()=>{clearFind();fIn.value='';fRes.innerHTML='';};}
 fIn.addEventListener('input',async()=>{const q=fIn.value.trim().toLowerCase();fSug.innerHTML='';if(q.length<2)return;await loadFind();
   const res=[];FI.items.forEach(([n,sh],i)=>{const a=n.toLowerCase(),b=(sh||'').toLowerCase();const wd=x=>x.split(/[^a-z0-9]+/).some(w=>w.startsWith(q))||x.includes(' '+q);const r=a===q||b===q?0:a.startsWith(q)||b.startsWith(q)?1:wd(a)||wd(b)?2:a.includes(q)||b.includes(q)?3:-1;if(r>=0)res.push([r,a.length,i]);});
-  res.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);if(!res.length){fSug.innerHTML='<div class="t" style="color:var(--dim);font-size:12px">No item by that name spawns on Customs.</div>';return;}
+  res.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);if(!res.length){fSug.innerHTML='<div class="t" style="color:var(--dim);font-size:12px">No item by that name spawns on Streets of Tarkov.</div>';return;}
   for(const [,,i] of res.slice(0,8)){const b=document.createElement('button');const [n,sh]=FI.items[i];b.innerHTML=`<span></span><span class="sh"></span>`;b.children[0].textContent=n;b.children[1].textContent=sh&&sh!==n?sh:'';
     b.onclick=()=>showItem(i);fSug.appendChild(b);}});
 fIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=fSug.querySelector('button');if(b)b.click();}});
@@ -714,7 +726,7 @@ window.__find=async q=>{await loadFind();const i=FI.items.findIndex(([n])=>n.toL
 window.__routeTo=(x,z,gx,gz)=>{setMode('spot');me={x,z};mk.find(q=>q.layer==='you').v.set(x,heightAt(x,z)+1.5,z);layerOn.you=true;return setGoal(gx,gz);};
 window.__route=(x,z,exName)=>{setMode('exfil');setMe(x,z);const i=pois.exfils.findIndex(e=>e.name===exName);exSel.value=String(i);return runRoutes();};
 
-// ---------- quests: server quest data matched to the game's quest zones and the doors' keys (quests.json) ----------
+// ---------- quests (quests.json) ----------
 let QD=null;try{QD=await fetch('quests.json').then(r=>r.json());}catch(e){}
 const active=new Map();   // quest id -> {card, marks}
 const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\b(i ?m|im|i am|on|the|quest|task|doing|a|for|my|have|got|of)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -727,7 +739,7 @@ function flyTo(p){exitWalk();const y=heightAt(p[0],p[2]);controls.target.set(p[0
 function qMark(Q,p,label,icon,cls,tip){addMark('quest',Q.id,p,label,icon,'',cls,false,tip);return mk[mk.length-1];}
 function addQuest(Q){if(active.has(Q.id))return;const marks=[];const card=document.createElement('div');card.className='qcard';
   card.innerHTML=`<h3><span></span><button title="Remove this quest">✕</button></h3><div class="tr"></div><ol></ol>`;
-  card.querySelector('h3 span').textContent=Q.name;card.querySelector('.tr').textContent=(Q.trader?Q.trader+' · ':'')+(Q.onMap?'Customs':'has a Customs step');
+  card.querySelector('h3 span').textContent=Q.name;card.querySelector('.tr').textContent=(Q.trader?Q.trader+' · ':'')+(Q.onMap?'Streets of Tarkov':'has a Streets step');
   const ol=card.querySelector('ol');const spotsAll=new Map();   // one marker per spot, listing every objective that uses it
   const VERB={mark:'Mark here',leave:'Leave item here',visit:'Go here',zone:'Be here',count:'Go here',find:'Item here',handover:'Item here'};
   const add=(p,num,what,key,isKey)=>{const id=p.map(v=>v.toFixed(1)).join(',');const e=spotsAll.get(id)||{p,nums:new Set(),whats:new Set(),keys:new Set(),isKey:true};
@@ -738,7 +750,7 @@ function addQuest(Q){if(active.has(Q.id))return;const marks=[];const card=docume
     for(const b of o.behind||[]){spots.push(b.p);add(b.p,i+1,`item behind this ${b.what}`,b.key,false);}
     const keys=[...new Set([...o.keys.map(k=>k.key),...(o.behind||[]).map(b=>b.key)])];
     if(keys.length){const k=document.createElement('span');k.className='k';k.textContent='Key: '+keys.join(', ');li.appendChild(k);}
-    if(!spots.length&&o.type==='find'){const n=document.createElement('span');n.className='n';n.textContent='Spawn spot is not in the game files.';li.appendChild(n);}
+    if(!spots.length&&o.type==='find'){const n=document.createElement('span');n.className='n';n.textContent='No known spawn spot.';li.appendChild(n);}
     if(spots.length){li.title='Show on the map';li.onclick=()=>flyTo(spots[0]);}else li.style.cursor='default';
     ol.appendChild(li);});
   for(const e of spotsAll.values()){const nums=[...e.nums].join(', ');const keys=[...e.keys];const what=[...e.whats][0];
@@ -754,147 +766,24 @@ if(QD){const inp=$('qIn'),sug=$('qSug');
 }else $('quest').hidden=true;
 window.__quest=t=>{const r=search(t);if(r[0])addQuest(r[0]);return r.map(Q=>Q.name);};
 
-// ---------- draw on the map to point things out to Claude ----------
+// ---------- cleanup strokes baked in from the map's editing (read-only) ----------
 {
-const KEY='streetsCircles';let marks=[];let drawing=false,cur=null;
-const nGrp=new THREE.Group();nGrp.renderOrder=20;scene.add(nGrp);layerOn.note=true;
-const lineMat=new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.95,depthTest:false,side:THREE.DoubleSide});
-const fillMat=new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.13,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
-const LIFT=1.2;
-const closed=m=>{const P=m.pts;if(P.length<6)return false;const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);const sz=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
-  return Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<Math.max(6,sz*.35);};
-function stroke(P,w){const pos=[],idx=[];const n=P.length;
-  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
-    const x=P[i][0],z=P[i][1],y=heightAt(x,z)+LIFT;pos.push(x-dz*w/2,y,z+dx*w/2,x+dz*w/2,y,z-dx*w/2);
-    if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const m=new THREE.Mesh(g,lineMat);m.renderOrder=21;m.frustumCulled=false;return m;}
-function markMesh(m){const g=new THREE.Group();const P=closed(m)?[...m.pts,m.pts[0]]:m.pts;
-  if(P.length===1){const [x,z]=P[0];const r=new THREE.Mesh(new THREE.RingGeometry(m.w*4,m.w*5.5,48),lineMat);r.rotation.x=-Math.PI/2;r.position.set(x,heightAt(x,z)+LIFT,z);r.renderOrder=21;g.add(r);return g;}
-  g.add(stroke(P,m.w));
-  if(closed(m)){const sh=new THREE.Shape(m.pts.map(([x,z])=>new THREE.Vector2(x,-z)));const f=new THREE.Mesh(new THREE.ShapeGeometry(sh),fillMat);
-    f.rotation.x=-Math.PI/2;const c=centre(m);f.position.y=heightAt(c[0],c[1])+LIFT-.1;f.renderOrder=20;f.frustumCulled=false;g.add(f);}
-  return g;}
-function centre(m){let x=0,z=0;for(const p of m.pts){x+=p[0];z+=p[1];}return [x/m.pts.length,z/m.pts.length];}
-function size(m){const xs=m.pts.map(p=>p[0]),zs=m.pts.map(p=>p[1]);return [Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs)];}
-function place(x,z){let best=null,bd=1e9;
-  for(const l of (data.labels||[])){const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;best=l.name;}}
-  if(pois)for(const e of pois.exfils){const d=Math.hypot(e.p[0]-x,e.p[2]-z);if(d<bd){bd=d;best=e.name;}}
-  return best&&bd<250?`${Math.round(bd)} m from ${best}`:'';}
-function simplify(P,tol){if(P.length<3)return P;const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;
-  const rec=(i,j)=>{let md=0,mi=-1;const [ax,az]=P[i],[bx,bz]=P[j];const L=Math.hypot(bx-ax,bz-az)||1;
-    for(let k=i+1;k<j;k++){const d=Math.abs((bx-ax)*(az-P[k][1])-(ax-P[k][0])*(bz-az))/L;if(d>md){md=d;mi=k;}}
-    if(md>tol){keep[mi]=1;rec(i,mi);rec(mi,j);}};rec(0,P.length-1);return P.filter((_,i)=>keep[i]);}
-const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-// marks are kept in this browser and, when the page can, in the artifact's database so Claude can read them (collection "marks")
-let DB=null,synced=new Map(),syncT=0,dbReady=false;
-const toDoc=m=>({p:m.pts.flat(),w:m.w,note:m.note||'',t:m.t||Date.now(),i:marks.indexOf(m)+1});
-const fromDoc=(id,d)=>{const pts=[];for(let k=0;k+1<d.p.length;k+=2)pts.push([d.p[k],d.p[k+1]]);return {id,pts,w:d.w,note:d.note||'',t:d.t};};
-function pushDb(){if(!DB||!dbReady)return;clearTimeout(syncT);syncT=setTimeout(async()=>{const now=new Map();
-  for(const m of marks){const d=toDoc(m),j=JSON.stringify(d);now.set(m.id,j);if(synced.get(m.id)!==j){try{await DB.doc('marks/'+m.id).set(d);synced.set(m.id,j);}catch(e){}}}
-  for(const id of [...synced.keys()])if(!now.has(id)){try{await DB.doc('marks/'+id).delete();synced.delete(id);}catch(e){}}},600);}
-function save(){for(const m of marks){if(!m.id)m.id=newId();if(!m.t)m.t=Date.now();}
-  try{localStorage.setItem(KEY,JSON.stringify(marks.map(({id,t,pts,w,note})=>({id,t,pts,w,note}))));}catch(e){}pushDb();}
-(async()=>{try{if(!window.claude?.use)return;DB=await claude.use('db');if(!DB)return;
-  const snap=await DB.collection('marks').get();
-  {const dn=new Set(snap.docs.filter(d=>d.data().done).map(d=>d.id));if(dn.size&&marks.some(m=>dn.has(m.id))){marks=marks.filter(m=>!dn.has(m.id));try{localStorage.setItem(KEY,JSON.stringify(marks.map(({id,t,pts,w,note})=>({id,t,pts,w,note}))));}catch(e){}render();}}
-  if(snap.metadata?.fromCache)return;
-  const done=new Set(snap.docs.filter(d=>d.data().done).map(d=>d.id));      // marks Claude has finished: removed here too
-  if(done.size){marks=marks.filter(m=>!done.has(m.id));try{localStorage.setItem(KEY,JSON.stringify(marks.map(({id,t,pts,w,note})=>({id,t,pts,w,note}))));}catch(e){}}
-  const have=new Map(snap.docs.filter(d=>!d.data().done).map(d=>[d.id,fromDoc(d.id,d.data())]));
-  for(const [id,m] of have){synced.set(id,JSON.stringify(toDoc(m)));if(!marks.some(x=>x.id===id))marks.push(m);}
-  marks.sort((a,b)=>(a.t||0)-(b.t||0));for(const [id] of have)synced.set(id,JSON.stringify(toDoc(marks.find(x=>x.id===id))));
-  dbReady=true;save();if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA')render();}catch(e){}})();
-function desc(m){const [cx,cz]=centre(m);const [sx,sz]=size(m);const pl=place(cx,cz);
-  const what=m.pts.length===1?'spot':closed(m)?`area about ${Math.round(sx)} by ${Math.round(sz)} m`:`line about ${Math.round(Math.max(sx,sz))} m long`;
-  return {cx,cz,pl,what};}
-function render(){nGrp.clear();for(let i=mk.length-1;i>=0;i--)if(mk[i].layer==='note'){mk[i].d.remove();mk.splice(i,1);}
-  const L=$('nList');L.innerHTML='';
-  marks.forEach((m,i)=>{nGrp.add(markMesh(m));const {cx,cz,pl,what}=desc(m);
-    const d=document.createElement('div');d.className='m note';d.innerHTML=`<span class="ic">${i+1}</span>`;$('poi').appendChild(d);
-    mk.push({d,layer:'note',sub:'',v:new THREE.Vector3(cx,heightAt(cx,cz)+3,cz)});
-    const card=document.createElement('div');card.className='nc';
-    card.innerHTML=`<h4><span>Mark ${i+1}</span><span><button title="Go to this mark">Go</button> <button title="Remove this mark">✕</button></span></h4><div class="wh"></div><textarea placeholder="What's wrong here?"></textarea>`;
-    card.querySelector('.wh').textContent=`${what} · game x ${(-cx).toFixed(0)} z ${cz.toFixed(0)}`+(pl?' · '+pl:'');
-    const ta=card.querySelector('textarea');ta.value=m.note||'';ta.oninput=()=>{m.note=ta.value;save();};ta.onkeydown=e=>e.stopPropagation();ta.onkeyup=e=>e.stopPropagation();
-    const [go,rm]=card.querySelectorAll('h4 button');go.onclick=()=>flyTo([cx,heightAt(cx,cz),cz]);rm.onclick=()=>{marks.splice(i,1);save();render();};
-    L.appendChild(card);});
-  $('nBtns').hidden=!marks.length;}
-const IDLE='Turn this on, then hold the mouse button and draw on the map: circle an area, trace a line, or click a spot. Write what\'s wrong under each mark.';
-function setDrawing(on){drawing=on;document.body.classList.toggle('circling',on);$('nDraw').classList.toggle('on',on);$('nDraw').textContent=on?'Done drawing':'Draw on the map';
-  if(!walking)controls.enabled=!on;$('nHint').textContent=on?'Hold the mouse button and draw. Make as many marks as you need, then press Done drawing. Undo: Ctrl+Z.':IDLE;}
-$('nDraw').onclick=()=>{if(walking)exitWalk();setDrawing(!drawing);};
-const ray2=new THREE.Raycaster(),v2=new THREE.Vector2();
-function pick(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray2.setFromCamera(v2,camera);const h=ray2.intersectObjects(terrMeshes,false)[0];return h?h.point:null;}
-canvas.addEventListener('pointerdown',e=>{if(!drawing||walking||e.button!==0)return;const p=pick(e);if(!p)return;
-  const w=Math.min(4,Math.max(.4,camera.position.distanceTo(p)*.006));   // line width follows the zoom
-  cur={pts:[[p.x,p.z]],w,note:'',g:null};canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointermove',e=>{if(!cur)return;const p=pick(e);if(!p)return;const l=cur.pts[cur.pts.length-1];
-  if(Math.hypot(p.x-l[0],p.z-l[1])<cur.w*.8)return;cur.pts.push([p.x,p.z]);
-  if(cur.g)nGrp.remove(cur.g);cur.g=markMesh(cur);nGrp.add(cur.g);});
-canvas.addEventListener('pointerup',()=>{if(!cur)return;const m=cur;cur=null;delete m.g;
-  if(m.pts.length>2)m.pts=simplify(m.pts,m.w*.25);m.pts=m.pts.map(([x,z])=>[+x.toFixed(1),+z.toFixed(1)]);
-  marks.push(m);save();render();});
-addEventListener('keydown',e=>{if(drawing&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&marks.length){marks.pop();save();render();e.preventDefault();}});
-$('nClear').onclick=()=>{marks=[];save();render();};
-$('nCopy').onclick=async()=>{
-  const lines=['Marks I drew on the Streets of Tarkov map (game x and z as shown in the corner; viewer x = minus game x):'];
-  marks.forEach((m,i)=>{const {cx,cz,pl,what}=desc(m);
-    const out=m.pts.length>1?' Outline (game x,z): '+simplify(m.pts,Math.max(1,Math.max(...size(m))/25)).map(([x,z])=>`${(-x).toFixed(0)},${z.toFixed(0)}`).join(' '):'';
-    lines.push(`${i+1}. ${what} at game x ${(-cx).toFixed(0)}, z ${cz.toFixed(0)}${pl?', '+pl:''}: ${m.note?.trim()||'(no note)'}.${out}`);});
-  const txt=lines.join('\n');let ok=false;
-  try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){}
-  if(!ok){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(e){}ta.remove();}
-  $('nHint').textContent=ok?'Copied. Paste it into the chat with Claude.':txt;};
-try{if(!localStorage.getItem('streetsMarksPurge1')){localStorage.removeItem(KEY);localStorage.setItem('streetsMarksPurge1','1');}}catch(e){}
-try{marks=(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).map(c=>c.pts?c:{pts:Array.from({length:40},(_,k)=>[c.x+c.r*Math.cos(k/40*6.2832),c.z+c.r*Math.sin(k/40*6.2832)]),w:Math.max(.5,c.r*.04),note:c.note||''});}catch(e){marks=[];}
-render();setDrawing(false);
-window.__marks=(list)=>{if(list){marks=list.map(c=>({...c}));save();render();}return marks.map(({pts,w,note})=>({pts,w,note}));};
-}
-// ---------- erase brush: paint to remove ground and objects at once ----------
-{
-const KEY='streetsErase';let strokes=[];let painting=false,cur=null;const hidden=new Set();
-let size=6;
-const cursor=new THREE.Mesh(new THREE.RingGeometry(.92,1,48),new THREE.MeshBasicMaterial({color:0xff4d4d,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide}));
-cursor.rotation.x=-Math.PI/2;cursor.renderOrder=30;cursor.visible=false;scene.add(cursor);
+const hidden=new Set();let strokes=[];
 function stamp(x,z,r){const c0=Math.floor((x-r+500)/.5),c1=Math.ceil((x+r+500)/.5),r0=Math.floor((z-r+400)/.5),r1=Math.ceil((z+r+400)/.5);
   for(let rr=Math.max(0,r0);rr<=Math.min(EH-1,r1);rr++)for(let cc=Math.max(0,c0);cc<=Math.min(EW-1,c1);cc++){
     const px=cc*.5-500+.25,pz=rr*.5-400+.25;if((px-x)**2+(pz-z)**2<=r*r)ERASE[rr*EW+cc]=255;}
   const L=LEVELS[current];if(L&&L.bid&&L.mesh){const B=L.bid;for(let i=0;i<B.length;i+=3){if(hidden.has(B[i]))continue;if((B[i+1]-x)**2+(B[i+2]-z)**2<=r*r){hidden.add(B[i]);try{L.mesh.setVisibleAt(B[i],false);}catch(e){}}}}}
 function strokeSeg(a,b,r){const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.ceil(d/(r*.4)));for(let i=1;i<=n;i++)stamp(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r);}
-function applyStroke(s){stamp(s.pts[0][0],s.pts[0][1],s.r);for(let i=1;i<s.pts.length;i++)strokeSeg(s.pts[i-1],s.pts[i],s.r);}
-function rebuild(){ERASE.fill(0);const L=LEVELS[current];if(L&&L.mesh)for(const id of hidden){try{L.mesh.setVisibleAt(id,true);}catch(e){}}hidden.clear();
-  for(const s of strokes)applyStroke(s);eraseTex.needsUpdate=true;window.__cullForce=true;}
-window.__eraseRebuild=rebuild;window.__eraseHidden=hidden;   // the quality switch calls this after building the other level
-// keep: this browser, plus the artifact database (collection "erase") so Claude can bake the strokes into the map
-let DB=null,dbOk=false;const sid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(strokes));}catch(e){}}
-async function dbPut(s){if(!DB||!dbOk)return;try{await DB.doc('erase/'+s.id).set({p:s.pts.flat(),r:s.r,t:s.t});}catch(e){}}
-async function dbDel(id){if(!DB||!dbOk)return;try{await DB.doc('erase/'+id).delete();}catch(e){}}
-try{strokes=JSON.parse(localStorage.getItem(KEY)||'[]')||[];}catch(e){strokes=[];}
-(async()=>{try{if(!window.claude?.use)return;DB=await claude.use('db');if(!DB)return;const snap=await DB.collection('erase').get();if(snap.metadata?.fromCache)return;
-  const have=new Set();for(const d of snap.docs){const v=d.data();have.add(d.id);if(v.done)continue;if(!strokes.some(s=>s.id===d.id)){const pts=[];for(let k=0;k+1<v.p.length;k+=2)pts.push([v.p[k],v.p[k+1]]);strokes.push({id:d.id,pts,r:v.r,t:v.t});}}
-  dbOk=true;for(const s of strokes)if(!have.has(s.id))dbPut(s);strokes.sort((a,b)=>a.t-b.t);saveLocal();rebuild();}catch(e){}})();
-const ray3=new THREE.Raycaster(),v3=new THREE.Vector2();
-function pick3(e){v3.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray3.setFromCamera(v3,camera);const h=ray3.intersectObjects(terrMeshes,false)[0];return h?h.point:null;}
-function setPainting(on){painting=on;document.body.classList.toggle('erasing',on);$('eBrush').classList.toggle('on',on);$('eBrush').textContent=on?'Done erasing':'Paint to erase';
-  if(on){window.__leftBtn??=controls.mouseButtons.LEFT;controls.mouseButtons.LEFT=null;}else if(window.__leftBtn!==undefined)controls.mouseButtons.LEFT=window.__leftBtn;cursor.visible=false;
-  $('eHint').textContent=on?'Hold the mouse button and paint. Right-drag still turns the view, wheel zooms. Ctrl+Z undoes the last stroke.':'Paint over anything you want gone. It disappears as you paint and stays gone. Objects whose middle you paint over vanish whole.';}
-$('eBrush').onclick=()=>{if(walking)exitWalk();setPainting(!painting);};
-$('eSize').oninput=e=>{size=+e.target.value;$('eSizeV').textContent=size+' m';};
-canvas.addEventListener('pointermove',e=>{if(!painting)return;const p=pick3(e);if(!p){cursor.visible=false;return;}
-  cursor.visible=true;cursor.position.set(p.x,heightAt(p.x,p.z)+1,p.z);cursor.scale.setScalar(size);
-  if(cur){const l=cur.pts[cur.pts.length-1];if(Math.hypot(p.x-l[0],p.z-l[1])<size*.3)return;strokeSeg(l,[p.x,p.z],cur.r);cur.pts.push([+p.x.toFixed(1),+p.z.toFixed(1)]);eraseTex.needsUpdate=true;}});
-canvas.addEventListener('pointerdown',e=>{if(!painting||walking||e.button!==0)return;const p=pick3(e);if(!p)return;
-  cur={id:sid(),t:Date.now(),r:size,pts:[[+p.x.toFixed(1),+p.z.toFixed(1)]]};stamp(p.x,p.z,size);eraseTex.needsUpdate=true;canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointerup',e=>{if(!cur)return;const s=cur;cur=null;strokes.push(s);saveLocal();dbPut(s);});
-addEventListener('keydown',e=>{if(painting&&(e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&strokes.length){const s=strokes.pop();saveLocal();dbDel(s.id);rebuild();e.preventDefault();e.stopImmediatePropagation();}},true);
-$('eUndo').onclick=()=>{if(!strokes.length)return;const s=strokes.pop();saveLocal();dbDel(s.id);rebuild();};
-$('eReset').onclick=()=>{for(const s of strokes)dbDel(s.id);strokes=[];saveLocal();rebuild();};
-rebuild();
-window.__erase=(list)=>{if(list){strokes=list;saveLocal();rebuild();}return strokes;};
+function rebuild(){ERASE.fill(0);hidden.clear();for(const s of strokes){stamp(s.pts[0][0],s.pts[0][1],s.r);for(let i=1;i<s.pts.length;i++)strokeSeg(s.pts[i-1],s.pts[i],s.r);}eraseTex.needsUpdate=true;window.__cullForce=true;}
+window.__eraseRebuild=rebuild;window.__eraseHidden=hidden;
+fetch('erase.json').then(r=>r.ok?r.json():[]).then(a=>{strokes=a;rebuild();}).catch(()=>{});
 }
 
 // screen-size culling: an object stays drawn while its radius / distance is above SZ (about 1 m at 90 m); big ones always
+// culling for every map, every 100 ms while the view moves (250 ms when still), instead of three.js testing every object twice
+// a frame (view and shadow): objects outside a widened view are hidden, and an object under 12 m across stays drawn while
+// radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
+// weak devices; PERF.cullMul raises it only when a computer runs below ~25 fps. Trees toggle and erased objects go through the same pass.
 // culling for every map, every 100 ms while the view moves (250 ms when still), instead of three.js testing every object twice
 // a frame (view and shadow): objects outside a widened view are hidden, and an object under 12 m across stays drawn while
 // radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
