@@ -218,6 +218,8 @@ const PERF=(()=>{let gpu='';try{const gl=renderer.getContext(),e=gl.getExtension
   return {gpu,weak,strong:strongGpu&&!weak,dirty:30,lastR:0,moveT:0,shadowStale:true,step:0,userShadow:false,cullMul:1,pr:1,ft:[],prevKey:''};})();
 window.__perf=PERF;
 sun.shadow.mapSize.set(PERF.strong?4096:2048,PERF.strong?4096:2048);if(PERF.weak)sun.castShadow=false;
+// important things never hidden by size (Caleb, 2026-12-19): roofs, buildings, walls, vehicles, tanks, trains (keep_0.10.json or the pack's list)
+let KEEP=new Set();try{KEEP=new Set(await fetch('keep_0.10.json').then(r=>r.ok?r.json():[]));}catch(e){}
 PERF.pr=TEST?1:PERF.weak?1:Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(PERF.pr);renderer.shadowMap.autoUpdate=false;
 const wake=n=>{PERF.dirty=Math.max(PERF.dirty,n||20);};window.__wake=wake;
 // speed check: draw n frames now and wait for the GPU, returns ms per frame (window.__bench(10))
@@ -234,13 +236,14 @@ function perfStep(){const s=++PERF.step;
   else if(PERF.pr>.75){PERF.pr=.75;renderer.setPixelRatio(.75);}
   else return;
   PERF.ft.length=0;}
-function perfTime(now){const ft=PERF.ft;if(PERF.lastR&&now-PERF.lastR<200)ft.push(now-PERF.lastR);PERF.lastR=now;
-  if(ft.length>=40){const a=ft.reduce((x,y)=>x+y,0)/ft.length;ft.length=0;if(a>40&&!TEST)perfStep();}}
+function perfTime(now){const ft=PERF.ft,L=LEVELS[current];const ready=!document.getElementById('loading')&&L&&L.pc&&L.n&&L.pc.n>=.8*L.n;
+  if(ready&&now-PERF.moveT<50&&PERF.lastR&&now-PERF.lastR<200)ft.push(now-PERF.lastR);PERF.lastR=now;
+  if(ft.length>=40){const a=ft.reduce((x,y)=>x+y,0)/ft.length;ft.length=0;PERF.slow=a>40?(PERF.slow||0)+1:0;if(PERF.slow>=2&&!TEST){PERF.slow=0;perfStep();}}}
 const _pS=new THREE.Sphere(),_pV=new THREE.Vector3();
-function perfAdd(L,bm,id,X){const P=L.pc||(L.pc={c:new Float32Array(5*4096),v:new Uint8Array(4096),n:0});
+function perfAdd(L,bm,id,X,keep){const P=L.pc||(L.pc={c:new Float32Array(5*4096),v:new Uint8Array(4096),n:0});
   if((P.n+1)*5>P.c.length){const c=new Float32Array(P.c.length*2);c.set(P.c);P.c=c;const v=new Uint8Array(P.v.length*2);v.set(P.v);P.v=v;}
   bm.getBoundingSphereAt(bm.getGeometryIdAt(id),_pS);const e=X.elements;_pV.copy(_pS.center).applyMatrix4(X);
-  const i=P.n*5;P.c[i]=id;P.c[i+1]=_pV.x;P.c[i+2]=_pV.y;P.c[i+3]=_pV.z;P.c[i+4]=_pS.radius*Math.hypot(e[0],e[1],e[2]);P.v[P.n]=1;P.n++;PERF.dirty=Math.max(PERF.dirty,3);}
+  const i=P.n*5;P.c[i]=id;P.c[i+1]=_pV.x;P.c[i+2]=_pV.y;P.c[i+3]=_pV.z;{const r=_pS.radius*Math.hypot(e[0],e[1],e[2]);P.c[i+4]=(keep||r>=2.5)?-r:r;}P.v[P.n]=1;P.n++;PERF.dirty=Math.max(PERF.dirty,3);}
 
 
 // loading card and percent bar in the website's style (Caleb, 2026-12-19). say(text, share 0..1) comes from eftpack's progress.
@@ -348,7 +351,7 @@ async function buildLevel(L){
   // every file of this level is already downloading (EFT.startLevel); shapes arrive biggest first, in parts
   const dl=DL[L.ratio]||(DL[L.ratio]=EFT.startLevel(PACK,PB,L.ratio,EFT.progress(say)));
   const lv=dl.lv,TC=window.__testCenter;   // test harness only: [x,z,radius] keeps objects near one spot
-  const I=EFT.decodeInst(await dl.inst);const ids=I.ids,M=I.M;VEG=new Set(I.veg);
+  const I=EFT.decodeInst(await dl.inst);if(I.lists&&I.lists.keep)KEEP=new Set(I.lists.keep);const ids=I.ids,M=I.M;VEG=new Set(I.veg);
   const bm=new THREE.BatchedMesh(lv.n,lv.nv,lv.ni,mat);bm.sortObjects=false;bm.castShadow=true;bm.receiveShadow=true;
   const geos=new Array(lv.geos),sph=new Array(lv.geos),gid=new Int32Array(lv.geos).fill(-1);
   L.mesh=bm;L.geos=geos;L.sph=sph;L.ids=ids;L.M=M;L.n=lv.n;L.stats={tris:0,objects:0};
@@ -371,7 +374,7 @@ async function buildLevel(L){
         if(VEG.has(s.g)){if(!inPlay(cx,cz,'b'))continue;}   // trees and bushes: trunk within 1 m of walkable ground
         else if(!inPlay(cx,cz,'g')&&!(R>6&&[[R,0],[-R,0],[0,R],[0,-R]].some(([dx,dz])=>inPlay(cx+dx*.7,cz+dz*.7,'g'))))continue;
         X.set(M[q],M[q+1],M[q+2],M[q+9], M[q+3],M[q+4],M[q+5],M[q+10], M[q+6],M[q+7],M[q+8],M[q+11], 0,0,0,1);
-        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);perfAdd(L,bm,id,X);n++;if(TREES.has(s.g)){(L.tree||(L.tree=[])).push(id);if(!showTrees)bm.setVisibleAt(id,false);}BID.push(id,cx,cz);
+        const id=bm.addInstance(gid[s.g]);bm.setMatrixAt(id,X);perfAdd(L,bm,id,X,KEEP.has(s.g));n++;if(TREES.has(s.g)){(L.tree||(L.tree=[])).push(id);if(!showTrees)bm.setVisibleAt(id,false);}BID.push(id,cx,cz);
         {const c=bs.center;CULL.push(id,M[q]*c.x+M[q+1]*c.y+M[q+2]*c.z+M[q+9],M[q+3]*c.x+M[q+4]*c.y+M[q+5]*c.z+M[q+10],M[q+6]*c.x+M[q+7]*c.y+M[q+8]*c.z+M[q+11],bs.radius*sc);}}
       L.bid=new Float32Array(BID);L.stats={tris,objects:n};
       {const ov=L.vis,nv2=new Uint8Array(CULL.length/5).fill(1);if(ov)nv2.set(ov.subarray(0,Math.min(ov.length,nv2.length)));L.cull=new Float32Array(CULL);L.vis=nv2;window.__cullForce=true;}
@@ -896,6 +899,10 @@ window.__erase=(list)=>{if(list){strokes=list;saveLocal();rebuild();}return stro
 // a frame (view and shadow): objects outside a widened view are hidden, and an object under 12 m across stays drawn while
 // radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
 // weak devices; PERF.cullMul raises it only when a computer runs below ~25 fps. Trees toggle and erased objects go through the same pass.
+// culling for every map, every 100 ms while the view moves (250 ms when still), instead of three.js testing every object twice
+// a frame (view and shadow): objects outside a widened view are hidden, and an object under 12 m across stays drawn while
+// radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
+// weak devices; PERF.cullMul raises it only when a computer runs below ~25 fps. Trees toggle and erased objects go through the same pass.
 let cullT=0;const SZ=.011;const _pF=new THREE.Frustum(),_pM=new THREE.Matrix4(),_pC=new THREE.PerspectiveCamera(),_pSp=new THREE.Sphere();
 function cullSmall(){const L=LEVELS[current];const P=L&&L.pc;if(!P||!L.mesh)return;const bm=L.mesh,p=camera.position,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;
   if(bm.perObjectFrustumCulled)bm.perObjectFrustumCulled=false;
@@ -904,9 +911,9 @@ function cullSmall(){const L=LEVELS[current];const P=L&&L.pc;if(!P||!L.mesh)retu
   const px=(current==='high'?.6:1)*PERF.cullMul*(PERF.weak?2:1),lim=px*2*Math.tan(camera.fov*Math.PI/360)/Math.max(300,innerHeight),noTrees=typeof showTrees!=='undefined'&&!showTrees;
   if(noTrees&&(!L.treeSet||L.treeSet.size!==(L.tree||[]).length))L.treeSet=new Set(L.tree||[]);const TR=noTrees?L.treeSet:null;
   const C=P.c,V=P.v;let ch=false;
-  for(let k=0;k<P.n;k++){const i=k*5,x=C[i+1],y=C[i+2],z=C[i+3],r=C[i+4],id=C[i];let v=1;
+  for(let k=0;k<P.n;k++){const i=k*5,x=C[i+1],y=C[i+2],z=C[i+3],rr=C[i+4],r=rr<0?-rr:rr,id=C[i];let v=1;
     for(let j=0;j<6;j++){const q=PL[j];if(q.normal.x*x+q.normal.y*y+q.normal.z*z+q.constant<-r-4){v=0;break;}}
-    if(v&&r<12){const d=Math.hypot(x-p.x,y-p.y,z-p.z);v=r>d*lim?1:0;}
+    if(v&&rr>0&&r<12){const d=Math.hypot(x-p.x,y-p.y,z-p.z);v=r>d*lim?1:0;}
     if(v&&H&&H.has(id))v=0;if(v&&TR&&TR.has(id))v=0;
     if(F||v!==V[k]){V[k]=v;try{bm.setVisibleAt(id,!!v);}catch(e){}ch=true;}}
   if(ch){wake(2);PERF.shadowStale=true;}}
