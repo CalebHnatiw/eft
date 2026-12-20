@@ -230,7 +230,7 @@ addEventListener('resize',()=>wake(10));document.addEventListener('visibilitycha
 function perfStep(){const s=++PERF.step;
   if(s===1&&sun.castShadow&&!PERF.userShadow){sun.castShadow=false;$('bShadow')?.classList.remove('on');}
   else if(s<=2&&PERF.pr>1){PERF.pr=1;renderer.setPixelRatio(1);}
-  else if(s<=3){PERF.cullMul=1.8;window.__cullForce=true;}
+  else if(s<=3){PERF.cullMul=4;window.__cullForce=true;}
   else if(PERF.pr>.75){PERF.pr=.75;renderer.setPixelRatio(.75);}
   else return;
   PERF.ft.length=0;}
@@ -894,14 +894,14 @@ window.__erase=(list)=>{if(list){strokes=list;saveLocal();rebuild();}return stro
 // screen-size culling: an object stays drawn while its radius / distance is above SZ (about 1 m at 90 m); big ones always
 // culling for every map, every 100 ms while the view moves (250 ms when still), instead of three.js testing every object twice
 // a frame (view and shadow): objects outside a widened view are hidden, and an object under 12 m across stays drawn while
-// radius / distance is above the limit. Light hides small things sooner than before (Caleb, 2026-12-19), Detailed keeps them
-// twice as far; PERF.cullMul raises it on slow computers. Trees toggle and erased objects go through the same pass.
+// radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
+// weak devices; PERF.cullMul raises it only when a computer runs below ~25 fps. Trees toggle and erased objects go through the same pass.
 let cullT=0;const SZ=.011;const _pF=new THREE.Frustum(),_pM=new THREE.Matrix4(),_pC=new THREE.PerspectiveCamera(),_pSp=new THREE.Sphere();
 function cullSmall(){const L=LEVELS[current];const P=L&&L.pc;if(!P||!L.mesh)return;const bm=L.mesh,p=camera.position,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;
   if(bm.perObjectFrustumCulled)bm.perObjectFrustumCulled=false;
   _pC.copy(camera);_pC.fov=Math.min(150,camera.fov*1.35+10);_pC.aspect=camera.aspect*1.15;_pC.near=.1;_pC.far=camera.far;_pC.updateProjectionMatrix();_pC.updateMatrixWorld(true);
   _pF.setFromProjectionMatrix(_pM.multiplyMatrices(_pC.projectionMatrix,_pC.matrixWorldInverse));const PL=_pF.planes;
-  const lim=(current==='high'?SZ*.45:SZ*1.2)*PERF.cullMul,noTrees=typeof showTrees!=='undefined'&&!showTrees;
+  const px=(current==='high'?.6:1)*PERF.cullMul*(PERF.weak?2:1),lim=px*2*Math.tan(camera.fov*Math.PI/360)/Math.max(300,innerHeight),noTrees=typeof showTrees!=='undefined'&&!showTrees;
   if(noTrees&&(!L.treeSet||L.treeSet.size!==(L.tree||[]).length))L.treeSet=new Set(L.tree||[]);const TR=noTrees?L.treeSet:null;
   const C=P.c,V=P.v;let ch=false;
   for(let k=0;k<P.n;k++){const i=k*5,x=C[i+1],y=C[i+2],z=C[i+3],r=C[i+4],id=C[i];let v=1;
