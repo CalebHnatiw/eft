@@ -399,6 +399,9 @@ function chunkify(L){const bm=L.mesh;if(!bm||L.chunks||!bm._instanceInfo)return;
     const key=Math.floor(x/CHUNK)*4096+Math.floor(z/CHUNK);let c=cells.get(key);if(!c){c={ids:[],dirty:true,m:[]};cells.set(key,c);}c.ids.push(id);}
   L.chunks=[...cells.values()];L.chunks.forEach((c,i)=>{for(const id of c.ids)L.cof[id]=i;});
   L.ctr=new Set(L.tree||[]);L.cbl=new Set(L.bldI||[]);
+  // size class per object from the perf list (radius; negative = never hidden: roofs, buildings, walls, vehicles, tanks, trains)
+  L.csz=new Uint8Array(info.length);{const P=L.pc;if(P)for(let k=0;k<P.n;k++){const i=k*5,id=P.c[i],r=P.c[i+4];L.csz[id]=r<0||r>=2.5?0:r<0.8?2:1;}}
+  for(const c of L.chunks){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const id of c.ids){const x=MT[id*16+12],z=MT[id*16+14];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}c.box=[x0-10,x1+10,z0-10,z1+10];}
   L.cgrp=new THREE.Group();L.cgrp.name='chunks';bm.add(L.cgrp);   // a child of the batched mesh: Light/Detailed switching still hides it
   L.tgrp=new THREE.Group();L.tgrp.name='chunkTrees';L.cgrp.add(L.tgrp);L.tgrp.visible=(()=>{try{return showTrees!==false;}catch(e){return true;}})();   // try: showTrees may not be declared yet (let)
   L.bmat=bm.material.clone();L.bmat.onBeforeCompile=bm.material.onBeforeCompile;if(bm.material.customProgramCacheKey)L.bmat.customProgramCacheKey=bm.material.customProgramCacheKey;
@@ -410,10 +413,11 @@ function chunkify(L){const bm=L.mesh;if(!bm||L.chunks||!bm._instanceInfo)return;
 function chunkBuild(L,c){const bm=L.mesh,G=bm.geometry,P=G.attributes.position.array,C=G.attributes.color.array,IX=G.index.array;
   const info=bm._instanceInfo,gi=bm._geometryInfo,MT=bm._matricesTexture.image.data,H=window.__eraseHidden;
   for(const m of c.m){m.parent&&m.parent.remove(m);m.geometry.dispose();}c.m=[];c.dirty=false;
-  const parts=[[],[],[]];   // 0 = everything else, 1 = buildings, 2 = trees and bushes
+  const parts=[[],[],[],[],[]];   // 0 = big things, 1 = buildings, 2 = trees and bushes, 3 = small things, 4 = tiny things
   for(const id of c.ids){const f=info[id];if(!f||!f.active)continue;if(H&&H.has(id))continue;
-    parts[L.ctr.has(id)?2:L.cbl.has(id)?1:0].push(id);}
-  for(let k=0;k<3;k++){const ids=parts[k];if(!ids.length)continue;let nv=0,ni=0;
+    parts[L.ctr.has(id)?2:L.cbl.has(id)?1:L.csz[id]===2?4:L.csz[id]===1?3:0].push(id);}
+  c.small=null;c.tiny=null;
+  for(let k=0;k<5;k++){const ids=parts[k];if(!ids.length)continue;let nv=0,ni=0;
     for(const id of ids){const g=gi[info[id].geometryIndex];nv+=g.vertexCount;ni+=g.indexCount;}
     const pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
     for(const id of ids){const g=gi[info[id].geometryIndex],o=id*16,vs=g.vertexStart;
@@ -425,7 +429,15 @@ function chunkBuild(L,c){const bm=L.mesh,G=bm.geometry,P=G.attributes.position.a
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
     geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeBoundingSphere();
     const mesh=new THREE.Mesh(geo,k===1?L.bmat:bm.material);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
-    (k===2?L.tgrp:L.cgrp).add(mesh);c.m.push(mesh);}}
+    (k===2?L.tgrp:L.cgrp).add(mesh);c.m.push(mesh);if(k===3)c.small=mesh;if(k===4)c.tiny=mesh;}
+  L.lodKey='';}
+function chunkLod(){const L=LEVELS[current];if(!L||!L.chunks)return;const p=camera.position,f=1/((typeof PERF!=='undefined'&&PERF.cullMul)||1);
+  const key=Math.round(p.x/4)+','+Math.round(p.y/4)+','+Math.round(p.z/4)+','+f;if(key===L.lodKey)return;L.lodKey=key;let ch=false;
+  for(const c of L.chunks){const b=c.box,dx=Math.max(b[0]-p.x,0,p.x-b[1]),dz=Math.max(b[2]-p.z,0,p.z-b[3]),dy=Math.max(0,p.y-60),d=Math.hypot(dx,dy,dz);
+    if(c.small){const v=d<900*f;if(c.small.visible!==v){c.small.visible=v;ch=true;}}
+    if(c.tiny){const v=d<350*f;if(c.tiny.visible!==v){c.tiny.visible=v;ch=true;}}}
+  if(ch){window.__wake?.(2);if(typeof PERF!=='undefined')PERF.shadowStale=true;}}
+setInterval(chunkLod,100);
 setInterval(()=>{let n=0;for(const k in LEVELS){const L=LEVELS[k];if(!L.chunks)continue;for(const c of L.chunks){if(c.dirty&&n<2){chunkBuild(L,c);n++;}}}
   if(n){window.__wake?.(2);if(typeof PERF!=="undefined")PERF.shadowStale=true;}},50);
 window.__chunks=()=>{const o={};for(const k in LEVELS){const L=LEVELS[k];if(L.chunks)o[k]={chunks:L.chunks.length,meshes:L.chunks.reduce((s,c)=>s+c.m.length,0)};}return o;};
