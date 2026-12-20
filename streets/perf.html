@@ -220,6 +220,10 @@ window.__perf=PERF;
 sun.shadow.mapSize.set(PERF.strong?4096:2048,PERF.strong?4096:2048);if(PERF.weak)sun.castShadow=false;
 PERF.pr=TEST?1:PERF.weak?1:Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(PERF.pr);renderer.shadowMap.autoUpdate=false;
 const wake=n=>{PERF.dirty=Math.max(PERF.dirty,n||20);};window.__wake=wake;
+// speed check: draw n frames now and wait for the GPU, returns ms per frame (window.__bench(10))
+window.__bench=(n=10,cull=true)=>{const gl=renderer.getContext(),px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  const t=performance.now();for(let i=0;i<n;i++){if(cull)cullSmall();renderer.render(scene,camera);}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return +((performance.now()-t)/n).toFixed(1);};
+window.__three={renderer,scene,camera,sun,LEVELS:()=>LEVELS,THREE};
 for(const ev of ['pointerdown','pointerup','wheel','keydown','keyup','click','input','change','touchstart','touchmove'])addEventListener(ev,()=>wake(40),{passive:true,capture:true});
 addEventListener('pointermove',e=>{if(e.buttons)wake(30);else wake(2);},{passive:true,capture:true});
 addEventListener('resize',()=>wake(10));document.addEventListener('visibilitychange',()=>wake(10));
