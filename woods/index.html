@@ -383,8 +383,48 @@ async function buildLevel(L){
       if(LEVELS[current]===L){note();window.__eraseRebuild?.();}try{applyTrees();}catch(e){}
       if(p===0)first();
       await EFT.breathe();}
-    L.complete=true;})().catch(e=>{console.error(e);first();});
+    L.complete=true;try{chunkify(L);}catch(e){console.error(e);}})().catch(e=>{console.error(e);first();});
   await firstPart;return bm;}
+// ---------- chunked drawing (Caleb, 2026-12-20; tools/web/chunk_patch.py) ----------
+// When a quality level has loaded, its objects are merged into fixed 128 m chunks of plain meshes (like a game's static scenery):
+// the browser then draws a few hundred meshes instead of building a list of tens of thousands of objects every frame.
+const CHUNK=128;let CHK_HL=null;
+function chunkify(L){const bm=L.mesh;if(!bm||L.chunks||!bm._instanceInfo)return;
+  const info=bm._instanceInfo,MT=bm._matricesTexture.image.data,cells=new Map();L.cof=new Int32Array(info.length).fill(-1);
+  for(let id=0;id<info.length;id++){const f=info[id];if(!f||!f.active)continue;const x=MT[id*16+12],z=MT[id*16+14];
+    const key=Math.floor(x/CHUNK)*4096+Math.floor(z/CHUNK);let c=cells.get(key);if(!c){c={ids:[],dirty:true,m:[]};cells.set(key,c);}c.ids.push(id);}
+  L.chunks=[...cells.values()];L.chunks.forEach((c,i)=>{for(const id of c.ids)L.cof[id]=i;});
+  L.ctr=new Set(L.tree||[]);L.cbl=new Set(L.bldI||[]);
+  L.cgrp=new THREE.Group();L.cgrp.name='chunks';bm.add(L.cgrp);   // a child of the batched mesh: Light/Detailed switching still hides it
+  L.tgrp=new THREE.Group();L.tgrp.name='chunkTrees';L.cgrp.add(L.tgrp);L.tgrp.visible=(()=>{try{return showTrees!==false;}catch(e){return true;}})();   // try: showTrees may not be declared yet (let)
+  L.bmat=bm.material.clone();L.bmat.onBeforeCompile=bm.material.onBeforeCompile;if(bm.material.customProgramCacheKey)L.bmat.customProgramCacheKey=bm.material.customProgramCacheKey;
+  try{L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);}catch(e){}
+  bm.onBeforeRender=function(){this._multiDrawCount=0;};bm.onBeforeShadow=function(){this._multiDrawCount=0;};   // the batch itself draws nothing now
+  const sv=bm.setVisibleAt.bind(bm);bm.setVisibleAt=(id,v)=>{const r=sv(id,v);const ci=L.cof[id];if(ci>=0&&!L.ctrOnly)L.chunks[ci].dirty=true;return r;};
+  for(const c of L.chunks)chunkBuild(L,c);
+  try{renderer.compile(scene,camera);}catch(e){}window.__cullForce=false;window.__wake?.(5);}
+function chunkBuild(L,c){const bm=L.mesh,G=bm.geometry,P=G.attributes.position.array,C=G.attributes.color.array,IX=G.index.array;
+  const info=bm._instanceInfo,gi=bm._geometryInfo,MT=bm._matricesTexture.image.data,H=window.__eraseHidden;
+  for(const m of c.m){m.parent&&m.parent.remove(m);m.geometry.dispose();}c.m=[];c.dirty=false;
+  const parts=[[],[],[]];   // 0 = everything else, 1 = buildings, 2 = trees and bushes
+  for(const id of c.ids){const f=info[id];if(!f||!f.active)continue;if(H&&H.has(id))continue;
+    parts[L.ctr.has(id)?2:L.cbl.has(id)?1:0].push(id);}
+  for(let k=0;k<3;k++){const ids=parts[k];if(!ids.length)continue;let nv=0,ni=0;
+    for(const id of ids){const g=gi[info[id].geometryIndex];nv+=g.vertexCount;ni+=g.indexCount;}
+    const pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
+    for(const id of ids){const g=gi[info[id].geometryIndex],o=id*16,vs=g.vertexStart;
+      const a=MT[o],b=MT[o+1],cc=MT[o+2],d=MT[o+4],e=MT[o+5],f=MT[o+6],h=MT[o+8],i2=MT[o+9],j=MT[o+10],tx=MT[o+12],ty=MT[o+13],tz=MT[o+14];
+      for(let v=0;v<g.vertexCount;v++){const s=(vs+v)*3,t=(vo+v)*3,x=P[s],y=P[s+1],z=P[s+2];
+        pos[t]=a*x+d*y+h*z+tx;pos[t+1]=b*x+e*y+i2*z+ty;pos[t+2]=cc*x+f*y+j*z+tz;col[t]=C[s];col[t+1]=C[s+1];col[t+2]=C[s+2];}
+      for(let q=0;q<g.indexCount;q++)idx[io+q]=IX[g.indexStart+q]-vs+vo;
+      vo+=g.vertexCount;io+=g.indexCount;}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+    geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeBoundingSphere();
+    const mesh=new THREE.Mesh(geo,k===1?L.bmat:bm.material);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;
+    (k===2?L.tgrp:L.cgrp).add(mesh);c.m.push(mesh);}}
+setInterval(()=>{let n=0;for(const k in LEVELS){const L=LEVELS[k];if(!L.chunks)continue;for(const c of L.chunks){if(c.dirty&&n<2){chunkBuild(L,c);n++;}}}
+  if(n){window.__wake?.(2);if(typeof PERF!=="undefined")PERF.shadowStale=true;}},50);
+window.__chunks=()=>{const o={};for(const k in LEVELS){const L=LEVELS[k];if(L.chunks)o[k]={chunks:L.chunks.length,meshes:L.chunks.reduce((s,c)=>s+c.m.length,0)};}return o;};
 let current='light';
 function note(){const L=LEVELS[current];$('qNote').textContent=L.stats?`${L.stats.objects.toLocaleString()} objects · ${Math.round(L.stats.tris/1000).toLocaleString()}k triangles`:'';}
 async function setQuality(q){
@@ -424,11 +464,11 @@ for(const p of (data.places||[])){const big=p.kind==='big',col=big?0xffb020:0x6f
   beam.position.set(p.x,y0+h/2,p.z);beam.renderOrder=6;placeGrp.add(beam);
   const d=document.createElement('div');d.className='place '+(big?'big':'small');d.innerHTML=`<span class="pic">${p.icon}</span>`;d.appendChild(document.createTextNode(p.name));$('lbl').appendChild(d);
   lab.push({d,v:new THREE.Vector3(p.x,y0+h+1,p.z),place:true});}
-function applyPlaces(){placeGrp.visible=showPlaces;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.bldI)continue;for(const id of L.bldI)L.mesh.setColorAt(id,showPlaces?HL_ON:HL_OFF);}wake(5);}
+function applyPlaces(){placeGrp.visible=showPlaces;for(const k in LEVELS){const L=LEVELS[k];if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(!L.mesh||!L.bldI)continue;for(const id of L.bldI)L.mesh.setColorAt(id,showPlaces?HL_ON:HL_OFF);}wake(5);}
 window.__places=v=>{showPlaces=v;$('bPlaces').classList.toggle('on',v);applyPlaces();};
 $('bPlaces').onclick=()=>window.__places(!showPlaces);
 let showTrees=true;
-function applyTrees(){const H=window.__eraseHidden;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.tree)continue;
+function applyTrees(){const H=window.__eraseHidden;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.tree)continue;if(L.chunks){try{L.tgrp.visible=showTrees;}catch(e){}window.__wake?.(3);continue;}if(L.chunks){try{L.tgrp.visible=showTrees;}catch(e){}window.__wake?.(3);continue;}
   for(const id of L.tree){if(H&&H.has(id))continue;try{L.mesh.setVisibleAt(id,showTrees);}catch(e){}}}window.__cullForce=true;}
 window.__trees=v=>{showTrees=v;$('bTrees').classList.toggle('on',v);applyTrees();};
 $('bTrees').onclick=()=>window.__trees(!showTrees);
@@ -436,7 +476,7 @@ $('bShadow').onclick=e=>{sun.castShadow=!sun.castShadow;PERF.userShadow=sun.cast
 if(!sun.castShadow)$('bShadow').classList.remove('on');
 const pv=new THREE.Vector3();
 function drawLabels(){for(const l of lab){pv.copy(l.v).project(camera);const vis=(l.place?showPlaces:showLabels)&&!walking&&pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1.05;
-  l.d.style.display=vis?'':'none';if(vis){l.d.style.left=((pv.x+1)/2*innerWidth)+'px';l.d.style.top=((1-pv.y)/2*innerHeight)+'px';}}}
+  l.d.style.display=vis?'':'none';if(vis){if(!l.tf){l.tf=1;l.d.style.left='0';l.d.style.top='0';}l.d.style.transform='translate3d('+((pv.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pv.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-100%)';}}}
 
 
 // ---------- map info: bosses, exfils, loot (pois.json) ----------
@@ -517,7 +557,7 @@ function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){
   if(vis&&walking&&cp.distanceTo(m.v)>(m.layer==='loot'?120:400))vis=false;
   if(vis&&!walking&&m.layer==='loot'&&cp.distanceTo(m.v)>(m.sub.startsWith('l_')?320:700))vis=false;   // loot icons appear as you zoom in
   if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
-  if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){m.d.style.left=((pq.x+1)/2*innerWidth)+'px';m.d.style.top=((1-pq.y)/2*innerHeight)+'px';}}}
+  if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){if(!m.tf){m.tf=1;m.d.style.left='0';m.d.style.top='0';}m.d.style.transform='translate3d('+((pq.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}}}
 window.__layers=(b,e,l,sn,pm,sc)=>{for(const [id,on,k] of [['lBoss',b,'boss'],['lExfil',e,'exfil'],['lLoot',l,'loot'],['lSnipe',sn,'snipe'],['lPmc',pm,'pmc'],['lScav',sc,'scav']])if(!!layerOn[k]!==!!on)$(id).click();};
 
 // ---------- views ----------
@@ -834,7 +874,7 @@ fetch('erase.json').then(r=>r.ok?r.json():[]).then(a=>{strokes=a;rebuild();}).ca
 // radius / distance is above the limit: about 1 pixel on screen (Caleb, 2026-12-19: zoomed out, every object must still show), 2 pixels on
 // weak devices; PERF.cullMul raises it only when a computer runs below ~25 fps. Trees toggle and erased objects go through the same pass.
 let cullT=0;const SZ=.011;const _pF=new THREE.Frustum(),_pM=new THREE.Matrix4(),_pC=new THREE.PerspectiveCamera(),_pSp=new THREE.Sphere();
-function cullSmall(){const L=LEVELS[current];const P=L&&L.pc;if(!P||!L.mesh)return;const bm=L.mesh,p=camera.position,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;
+function cullSmall(){const L=LEVELS[current];const P=L&&L.pc;if(!P||!L.mesh)return;if(L.chunks)return;const bm=L.mesh,p=camera.position,H=window.__eraseHidden,F=window.__cullForce;window.__cullForce=false;
   if(bm.perObjectFrustumCulled)bm.perObjectFrustumCulled=false;
   _pC.copy(camera);_pC.fov=Math.min(150,camera.fov*1.35+10);_pC.aspect=camera.aspect*1.15;_pC.near=.1;_pC.far=camera.far;_pC.updateProjectionMatrix();_pC.updateMatrixWorld(true);
   _pF.setFromProjectionMatrix(_pM.multiplyMatrices(_pC.projectionMatrix,_pC.matrixWorldInverse));const PL=_pF.planes;
