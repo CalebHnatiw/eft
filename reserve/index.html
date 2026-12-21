@@ -451,13 +451,15 @@ function setFloor(i){const f=FLOORS[i];if(!f)return;window.__floorCut=f.cut==nul
     if(fcSun==null){fcSun=sun.castShadow;sun.castShadow=false;}}
   else if(fcSun!=null){sun.castShadow=fcSun;fcSun=null;}
   renderer.clippingPlanes=window.__floorCut==null?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),window.__floorCut)];
-  for(const m of terrMeshes)m.visible=!f.hideTerrain;window.__floorIdx=i;
-  if(typeof placeGrp!=='undefined')for(const o of placeGrp.children)o.visible=window.__floorCut==null||o.userData.py==null||o.userData.py<=window.__floorCut;   // place rings and beams of cut-away floorswindow.__floorObj=f;
+  for(const m of terrMeshes)m.visible=!f.hideTerrain;window.__floorIdx=i;window.__floorObj=f;
+  window.__floorLow=f.cut==null?-1e9:(FLOORS[i+1]?.cut??-1e9);   // the floor below starts here: its markers and places hide
+  try{for(const o of placeGrp.children)o.visible=window.__floorCut==null||o.userData.py==null||(o.userData.py<=window.__floorCut&&o.userData.py>=window.__floorLow);}catch(e){}   // place rings and beams of cut-away floors (placeGrp may not exist yet)
   [...$('floorBar').children].forEach((b,k)=>b.classList.toggle('on',k===i));
   if(typeof PERF!=='undefined')PERF.shadowStale=true;window.__wake?.(6);}
 if(FLOORS.length>1){const bar=$('floorBar');FLOORS.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.name;
   b.title='Show '+f.name+(f.cut==null?'':' (everything above it is cut away)');if(i===0)b.className='on';b.onclick=()=>setFloor(i);bar.appendChild(b);});}
 window.__floor=setFloor;
+if(data.floorStart)setFloor(data.floorStart);   // Labs opens on Floor 1
 // the room map (one floor may have one) loads at start: it decides which floor an object or erase stroke belongs to
 const CUTF=FLOORS.findIndex(f=>f.cutMap);
 if(CUTF>0){const f=FLOORS[CUTF],FC=window.__FCUT;f._tex=new THREE.TextureLoader().load(f.cutMap,()=>{FC.has.value=1;window.__wake?.(6);});f._tex.flipY=false;
@@ -517,7 +519,7 @@ for(const p of (data.places||[])){const big=p.kind==='big',col=big?0xffb020:0x6f
   lab.push({d,v:new THREE.Vector3(p.x,y0+h+1,p.z),place:true,py:p.y});}
 function applyPlaces(){placeGrp.visible=showPlaces;for(const k in LEVELS){const L=LEVELS[k];if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(!L.mesh||!L.bldI)continue;for(const id of L.bldI)L.mesh.setColorAt(id,showPlaces?HL_ON:HL_OFF);}wake(5);}
 window.__places=v=>{showPlaces=v;$('bPlaces').classList.toggle('on',v);applyPlaces();};
-$('bPlaces').onclick=()=>window.__places(!showPlaces);
+$('bPlaces').onclick=()=>window.__places(!showPlaces);if(window.__floorIdx)setFloor(window.__floorIdx);
 let showTrees=true;
 function applyTrees(){const H=window.__eraseHidden;for(const k in LEVELS){const L=LEVELS[k];if(!L.mesh||!L.tree)continue;if(L.chunks){try{L.tgrp.visible=showTrees;}catch(e){}window.__wake?.(3);continue;}if(L.chunks){try{L.tgrp.visible=showTrees;}catch(e){}window.__wake?.(3);continue;}
   for(const id of L.tree){if(H&&H.has(id))continue;try{L.mesh.setVisibleAt(id,showTrees);}catch(e){}}}window.__cullForce=true;}
@@ -526,7 +528,7 @@ $('bTrees').onclick=()=>window.__trees(!showTrees);
 $('bShadow').onclick=e=>{sun.castShadow=!sun.castShadow;PERF.userShadow=sun.castShadow;PERF.shadowStale=true;wake(5);e.currentTarget.classList.toggle('on',sun.castShadow);};
 if(!sun.castShadow)$('bShadow').classList.remove('on');
 const pv=new THREE.Vector3();
-function drawLabels(){for(const l of lab){pv.copy(l.v).project(camera);const vis=(l.place?showPlaces:showLabels)&&!(window.__floorCut!=null&&l.place&&l.py>window.__floorCut)&&!walking&&pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1.05;
+function drawLabels(){for(const l of lab){pv.copy(l.v).project(camera);const vis=(l.place?showPlaces:showLabels)&&!(window.__floorCut!=null&&l.place&&(l.py>window.__floorCut||l.py<window.__floorLow))&&!walking&&pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1.05;
   l.d.style.display=vis?'':'none';if(vis){if(!l.tf){l.tf=1;l.d.style.left='0';l.d.style.top='0';}l.d.style.transform='translate3d('+((pv.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pv.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-100%)';}}}
 
 
@@ -607,6 +609,7 @@ const pq=new THREE.Vector3();
 function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){let vis=layerOn[m.layer]&&(m.layer==='you'||m.layer==='goal'||m.layer==='find'||(m.layer==='exfil'?EX_ON.has(m.sub):m.layer==='loot'?LOOT_ON.has(m.sub):m.layer==='pmc'?SP_ON.has(m.sub):m.layer==='scav'?SC_ON.has(m.sub):m.bossRef?m.bossRef.on:true));
   if(vis&&walking&&cp.distanceTo(m.v)>(m.layer==='loot'?120:400))vis=false;
   if(vis&&!walking&&m.layer==='loot'&&cp.distanceTo(m.v)>(m.sub.startsWith('l_')?320:700))vis=false;   // loot icons appear as you zoom in
+  if(vis&&window.__floorCut!=null&&(m.v.y>window.__floorCut+1.5||m.v.y<window.__floorLow-.5)&&m.layer!=='you'&&m.layer!=='goal'&&m.layer!=='note')vis=false;   // floors: markers of other floors
   if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
   if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){if(!m.tf){m.tf=1;m.d.style.left='0';m.d.style.top='0';}m.d.style.transform='translate3d('+((pq.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}}}
 window.__layers=(b,e,l,sn,pm,sc)=>{for(const [id,on,k] of [['lBoss',b,'boss'],['lExfil',e,'exfil'],['lLoot',l,'loot'],['lSnipe',sn,'snipe'],['lPmc',pm,'pmc'],['lScav',sc,'scav']])if(!!layerOn[k]!==!!on)$(id).click();};
@@ -904,7 +907,7 @@ const hidden=new Set();let strokes=[];
 function floorOfY(x,y,z){return window.__floorOf?window.__floorOf(x,y,z):0;}
 function stamp(x,z,r,fl){const bit=fl==null?255:(1<<fl);const c0=Math.floor((x-r+350)/.5),c1=Math.ceil((x+r+350)/.5),r0=Math.floor((z-r+360)/.5),r1=Math.ceil((z+r+360)/.5);
   for(let rr=Math.max(0,r0);rr<=Math.min(EH-1,r1);rr++)for(let cc=Math.max(0,c0);cc<=Math.min(EW-1,c1);cc++){
-    const px=cc*.5-350+.25,pz=rr*.5-360+.25;if((px-x)**2+(pz-z)**2<=r*r){const o=ERASE[rr*EW+cc];ERASE[rr*EW+cc]=bit===255||o===255?255:(o|bit);}}
+    const px=cc*.5-(350)+.25,pz=rr*.5-(360)+.25;if((px-x)**2+(pz-z)**2<=r*r){const o=ERASE[rr*EW+cc];ERASE[rr*EW+cc]=bit===255||o===255?255:(o|bit);}}
   const L=LEVELS[current];if(L&&L.bid&&L.mesh){const B=L.bid;for(let i=0;i<B.length;i+=3){if(hidden.has(B[i]))continue;if((B[i+1]-x)**2+(B[i+2]-z)**2<=r*r&&(bit===255||(L.bidY&&floorOfY(B[i+1],L.bidY[i/3],B[i+2])===fl))){hidden.add(B[i]);try{L.mesh.setVisibleAt(B[i],false);}catch(e){}}}}}
 function strokeSeg(a,b,r,fl){const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.ceil(d/(r*.4)));for(let i=1;i<=n;i++)stamp(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r,fl);}
 function rebuild(){ERASE.fill(0);hidden.clear();for(const s of strokes){stamp(s.pts[0][0],s.pts[0][1],s.r,s.fl);for(let i=1;i<s.pts.length;i++)strokeSeg(s.pts[i-1],s.pts[i],s.r,s.fl);}eraseTex.needsUpdate=true;window.__cullForce=true;}
