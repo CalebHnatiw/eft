@@ -33,6 +33,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #quality small{display:block;color:var(--dim);margin-top:4px;font-size:13px}
 #info{right:16px;bottom:14px;background:var(--panel);border:1px solid var(--line);padding:6px 10px;font-size:14px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
 #lbl{position:fixed;inset:0;pointer-events:none;z-index:4}
+#cmpRose{position:fixed;right:14px;bottom:86px;width:58px;height:58px;border-radius:50%;background:#111c;border:2px solid #ffb020;z-index:30;pointer-events:none}
+#cmpRose i{position:absolute;left:50%;top:50%;width:0;height:0;font-style:normal}
+#cmpRose b{position:absolute;transform:translate(-50%,-50%);font:800 13px/1 system-ui,sans-serif;color:#fff}
+#cmpRose b.n{color:#ff5a4e;font-size:15px}
+.cmpL{position:absolute;left:0;top:0;font:900 34px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 2px 8px #000a;pointer-events:none;z-index:4;will-change:transform}
+.cmpL.n{color:#ff5a4e}
+@media (max-width:700px){#cmpRose{bottom:120px;width:48px;height:48px}.cmpL{font-size:26px}}
 #lbl div{position:absolute;transform:translate(-50%,-100%);background:rgba(11,12,13,.8);border:1px solid var(--line);padding:2px 8px;font-weight:700;font-size:14px;white-space:nowrap}
 #lbl div.place{display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.4px}
 #lbl div.place .pic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;background:#111;color:#fff}
@@ -787,6 +794,28 @@ async function runRoutes(){if(!me){hint('Now mark where you are on the map.');re
   if(!res.fast){hint(mode==='spot'?'No walkable route found between those spots. Try moving either marker onto open ground.':'No walkable route found from that spot. Try marking a spot on open ground.');$('rRes').hidden=true;return;}
   $('rFastD').textContent=Math.round(res.fast)+' m';$('rSafeD').textContent=res.safe?Math.round(res.safe)+' m':'–';$('rRes').hidden=false;showR();
   window.__routeMs=performance.now()-T0;hint(`To ${ex.name}. Routes stay inside the map outline, avoid walls and deep water, and only vault where the climb is 0.4 m or less, counting ramps and objects right against a wall, never over barbed wire or invisible walls. Gaps 0.9 m or taller under a wall are crossed crouching. The safer one keeps to the outer streets of the map, away from the middle, boss areas and valuable loot. The safer one stays out of your hot zones unless there is no other way. The fastest one ignores them.`);}
+
+// ---------- compass: N E S W around the map and a corner compass (Caleb, 2026-12-21) ----------
+{const NV=new THREE.Vector2(0,-1),EV=new THREE.Vector2(1,0);
+  const rose=document.createElement('div');rose.id='cmpRose';rose.innerHTML='<i></i>';document.body.appendChild(rose);
+  const rb={};for(const [k,t] of [['n','N'],['e','E'],['s','S'],['w','W']]){const b=document.createElement('b');b.textContent=t;if(k==='n')b.className='n';rose.firstChild.appendChild(b);rb[k]=b;}
+  const L={};for(const [k,t] of [['n','N'],['e','E'],['s','S'],['w','W']]){const d=document.createElement('div');d.className='cmpL'+(k==='n'?' n':'');d.textContent=t;document.getElementById('poi').appendChild(d);L[k]={d,v:new THREE.Vector3()};}
+  let ready=false;const place=()=>{const ps=mk.filter(m=>m.layer==='exfil'||m.layer==='pmc'||m.layer==='scav').map(m=>m.v);if(ps.length<4)return false;
+    const xs=ps.map(v=>v.x).sort((a,b)=>a-b),zs=ps.map(v=>v.z).sort((a,b)=>a-b),ys=ps.map(v=>v.y).sort((a,b)=>a-b);
+    const cx=(xs[0]+xs[xs.length-1])/2,cz=(zs[0]+zs[zs.length-1])/2,hx=(xs[xs.length-1]-xs[0])/2,hz=(zs[zs.length-1]-zs[0])/2,y=ys[ys.length>>1];
+    for(const [k,dx,dz] of [['n',NV.x,NV.y],['s',-NV.x,-NV.y],['e',EV.x,EV.y],['w',-EV.x,-EV.y]]){const r=(Math.abs(dx)*hx+Math.abs(dz)*hz)*1.15+30;L[k].v.set(cx+dx*r,y+8,cz+dz*r);}
+    return true;};
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),pq2=new THREE.Vector3();let last='';
+  const tick=()=>{requestAnimationFrame(tick);if(!ready){ready=place();if(!ready)return;}
+    const key=camera.matrixWorld.elements.join(',')+innerWidth+'x'+innerHeight+(typeof walking!=='undefined'&&walking);if(key===last)return;last=key;
+    const walk=typeof walking!=='undefined'&&walking;
+    for(const k in L){const l=L[k];pq2.copy(l.v).project(camera);const on=!walk&&pq2.z<1&&Math.abs(pq2.x)<1.2&&Math.abs(pq2.y)<1.2;l.d.style.display=on?'':'none';
+      if(on)l.d.style.transform='translate3d('+((pq2.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq2.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}
+    // corner compass: where north and east point on screen from the middle of the view
+    const t=controls.target;a.set(t.x,t.y,t.z).project(camera);
+    for(const [k,dx,dz] of [['n',NV.x,NV.y],['s',-NV.x,-NV.y],['e',EV.x,EV.y],['w',-EV.x,-EV.y]]){b.set(t.x+dx*20,t.y,t.z+dz*20).project(camera);
+      let sx=(b.x-a.x)*innerWidth,sy=-(b.y-a.y)*innerHeight;const l=Math.hypot(sx,sy)||1;sx/=l;sy/=l;rb[k].style.left=(sx*19).toFixed(1)+'px';rb[k].style.top=(sy*19).toFixed(1)+'px';}};
+  tick();window.__compass=()=>Object.fromEntries(Object.entries(L).map(([k,l])=>[k,[+l.v.x.toFixed(0),+l.v.z.toFixed(0)]]));}
 window.__look=(x,y,z,tx,ty,tz)=>{exitWalk();camera.position.set(x,y,z);controls.target.set(tx,ty,tz);controls.update();};
 // ---------- find an item: every spot an item can spawn (loot_items.json, built by build_loot.py) ----------
 let FI=null,findMk=[];const PRE10S='(pre-1.0, may differ now)';
