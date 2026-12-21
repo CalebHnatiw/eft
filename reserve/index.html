@@ -308,8 +308,8 @@ let roadTex=null;
 if(false)try{const bmp=await createImageBitmap(await fetch('roadmask.png').then(r=>r.blob()),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const cv=new OffscreenCanvas(bmp.width,bmp.height),cx=cv.getContext('2d');cx.drawImage(bmp,0,0);const id=cx.getImageData(0,0,bmp.width,bmp.height);
   roadTex=new THREE.DataTexture(new Uint8Array(id.data.buffer),bmp.width,bmp.height,THREE.RGBAFormat);roadTex.magFilter=THREE.NearestFilter;roadTex.minFilter=THREE.NearestFilter;roadTex.needsUpdate=true;}catch(e){}
-window.__FCUT=window.__FCUT||{tex:{value:null},on:{value:0},only:{value:0},fr:{value:new THREE.Vector4(0,0,1,1)},y0:{value:-30},bands:{value:new THREE.Vector4(-1e4,-1e4,-1e4,-1e4)},nb:{value:0},has:{value:0},k:{value:0}};   // floors: roof cut map (floors_patch.py)
-function clipToPlay(mat,ch,ground){const FCU=window.__FCUT;if(!playTex)return mat;mat.onBeforeCompile=sh=>{sh.uniforms.playMask={value:playTex};sh.uniforms.fcTex=FCU.tex;sh.uniforms.fcOn=FCU.on;sh.uniforms.fcFr=FCU.fr;sh.uniforms.fcY0=FCU.y0;sh.uniforms.fcOnly=FCU.only;sh.uniforms.fcBands=FCU.bands;sh.uniforms.fcHas=FCU.has;sh.uniforms.fcK=FCU.k;sh.uniforms.eraseMask={value:eraseTex};sh.uniforms.roadMask={value:roadTex||eraseTex};
+window.__FCUT=window.__FCUT||{tex:{value:null},on:{value:0},only:{value:0},fr:{value:new THREE.Vector4(0,0,1,1)},y0:{value:-30},bands:{value:new THREE.Vector4(-1e4,-1e4,-1e4,-1e4)},nb:{value:0},has:{value:0},k:{value:0},area:{value:new THREE.Vector4(0,0,0,0)},flat:{value:1e9}};   // floors: roof cut map (floors_patch.py)
+function clipToPlay(mat,ch,ground){const FCU=window.__FCUT;if(!playTex)return mat;mat.onBeforeCompile=sh=>{sh.uniforms.playMask={value:playTex};sh.uniforms.fcTex=FCU.tex;sh.uniforms.fcOn=FCU.on;sh.uniforms.fcFr=FCU.fr;sh.uniforms.fcY0=FCU.y0;sh.uniforms.fcOnly=FCU.only;sh.uniforms.fcBands=FCU.bands;sh.uniforms.fcHas=FCU.has;sh.uniforms.fcK=FCU.k;sh.uniforms.fcArea=FCU.area;sh.uniforms.fcFlat=FCU.flat;sh.uniforms.eraseMask={value:eraseTex};sh.uniforms.roadMask={value:roadTex||eraseTex};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPlayW;').replace('#include <project_vertex>',`#include <project_vertex>
     vec4 pw=vec4(transformed,1.0);
     #ifdef USE_BATCHING
@@ -317,12 +317,12 @@ function clipToPlay(mat,ch,ground){const FCU=window.__FCUT;if(!playTex)return ma
     #endif
     vPlayW=(modelMatrix*pw).xyz;`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vPlayW;uniform sampler2D playMask;uniform sampler2D fcTex;uniform float fcOn;uniform vec4 fcFr;uniform float fcY0;uniform float fcOnly;uniform vec4 fcBands;uniform float fcHas;uniform float fcK;uniform sampler2D eraseMask;uniform sampler2D roadMask;
+varying vec3 vPlayW;uniform sampler2D playMask;uniform sampler2D fcTex;uniform float fcOn;uniform vec4 fcFr;uniform float fcY0;uniform float fcOnly;uniform vec4 fcBands;uniform float fcHas;uniform float fcK;uniform vec4 fcArea;uniform float fcFlat;uniform sampler2D eraseMask;uniform sampler2D roadMask;
 float mh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y)*2.-1.;}`)
   .replace('void main() {',`void main() {
-    vec2 puv=vec2((vPlayW.x+350.)/690.,(vPlayW.z+360.)/610.);vec4 pm=texture2D(playMask,puv);if((${ch}==0?pm.r:pm.g)<.5)discard;if(fcOn>.5){vec2 cu=(vPlayW.xz-fcFr.xy)/fcFr.zw;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.){vec4 cc=texture2D(fcTex,cu);if(cc.r<.999){if(vPlayW.y>fcY0+cc.r*25.5)discard;if(fcOnly>.5&&vPlayW.y<fcY0+cc.g*25.5)discard;}else if(fcOnly>.5)discard;}else if(fcOnly>.5)discard;}
-    int ev=int(texture2D(eraseMask,puv).r*255.+.5);if(ev==255)discard;if(ev>0){int fi=0;for(int k=0;k<4;k++)if(vPlayW.y<=fcBands[k])fi=k+1;if(fcHas>.5){int kk=int(fcK+.5);vec2 eu=(vPlayW.xz-fcFr.xy)/fcFr.zw;vec4 ec=texture2D(fcTex,eu);bool inR=eu.x>0.&&eu.x<1.&&eu.y>0.&&eu.y<1.&&ec.r<.999&&vPlayW.y>=fcY0+ec.g*25.5&&vPlayW.y<=fcY0+ec.r*25.5+.5;if(inR)fi=kk;else if(fi==kk)fi=kk-1;}if(((ev>>fi)&1)==1)discard;}${ground&&roadTex?`
+    vec2 puv=vec2((vPlayW.x+350.)/690.,(vPlayW.z+360.)/610.);vec4 pm=texture2D(playMask,puv);if((${ch}==0?pm.r:pm.g)<.5)discard;if(vPlayW.y>fcFlat&&vPlayW.x>fcArea.x&&vPlayW.x<fcArea.z&&vPlayW.z>fcArea.y&&vPlayW.z<fcArea.w)discard;if(fcOn>.5){vec2 cu=(vPlayW.xz-fcFr.xy)/fcFr.zw;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.){vec4 cc=texture2D(fcTex,cu);if(cc.r<.999){if(vPlayW.y>fcY0+cc.r*25.5)discard;if(fcOnly>.5&&vPlayW.y<fcY0+cc.g*25.5)discard;}else if(fcOnly>.5)discard;}else if(fcOnly>.5)discard;}
+    int ev=int(texture2D(eraseMask,puv).r*255.+.5);if(ev==255)discard;if(ev>0){int fi=0;for(int k=0;k<4;k++)if(vPlayW.y<=fcBands[k])fi=k+1;if(fcArea.z>fcArea.x&&!(vPlayW.x>fcArea.x&&vPlayW.x<fcArea.z&&vPlayW.z>fcArea.y&&vPlayW.z<fcArea.w))fi=0;if(fcHas>.5){int kk=int(fcK+.5);vec2 eu=(vPlayW.xz-fcFr.xy)/fcFr.zw;vec4 ec=texture2D(fcTex,eu);bool inR=eu.x>0.&&eu.x<1.&&eu.y>0.&&eu.y<1.&&ec.r<.999&&vPlayW.y>=fcY0+ec.g*25.5&&vPlayW.y<=fcY0+ec.r*25.5+.5;if(inR)fi=kk;else if(fi==kk)fi=kk-1;}if(((ev>>fi)&1)==1)discard;}${ground&&roadTex?`
     vec4 rm=texture2D(roadMask,puv);if(rm.r>.5){float ry=(rm.g*65280.+rm.b*255.)/100.-100.;if(vPlayW.y<ry+.6&&vPlayW.y>ry-3.)discard;}`:''}`);};
   mat.customProgramCacheKey=()=>'clipEm'+ch+(ground?'g':'');return mat;}
 const inPlay=(x,z,ch)=>{if(!PM.r)return true;const c=Math.floor(x+350),r=Math.floor(z+360);if(c<0||r<0||c>=PM.w||r>=PM.h)return false;return (ch==='g'?PM.g:ch==='b'?PM.b:PM.r)[r*PM.w+c]>127;};
@@ -450,7 +450,8 @@ function setFloor(i){const f=FLOORS[i];if(!f)return;window.__floorCut=f.cut==nul
   if(f.cutMap){FC.on.value=1;FC.only.value=f.only?1:0;
     if(fcSun==null){fcSun=sun.castShadow;sun.castShadow=false;}}
   else if(fcSun!=null){sun.castShadow=fcSun;fcSun=null;}
-  renderer.clippingPlanes=window.__floorCut==null?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),window.__floorCut)];
+  window.__floorArea=f.area||null;FC.flat.value=f.area&&f.cut!=null?f.cut:1e9;   // a floor of one building (Shoreline resort): area set once below
+  renderer.clippingPlanes=window.__floorCut==null||f.area?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),window.__floorCut)];
   for(const m of terrMeshes)m.visible=!f.hideTerrain;window.__floorIdx=i;window.__floorObj=f;
   window.__floorLow=f.cut==null?-1e9:(FLOORS[i+1]?.cut??-1e9);   // the floor below starts here: its markers and places hide
   try{for(const o of placeGrp.children)o.visible=window.__floorCut==null||o.userData.py==null||(o.userData.py<=window.__floorCut&&o.userData.py>=window.__floorLow);}catch(e){}   // place rings and beams of cut-away floors (placeGrp may not exist yet)
@@ -466,13 +467,14 @@ if(CUTF>0){const f=FLOORS[CUTF],FC=window.__FCUT;f._tex=new THREE.TextureLoader(
   f._tex.magFilter=f._tex.minFilter=THREE.NearestFilter;f._tex.generateMipmaps=false;FC.tex.value=f._tex;FC.fr.value.set(...f.cutFrame);FC.y0.value=f.cutMin??-30;FC.k.value=CUTF;
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});
     x.drawImage(im,0,0);f._cpu={w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data};window.__eraseRebuild?.();};im.src=f.cutMap;}
-{const FC=window.__FCUT;const cs=FLOORS.slice(1).map(f=>f.cut??-1e4);FC.nb.value=cs.length;FC.bands.value.set(...[...cs,-1e4,-1e4,-1e4,-1e4].slice(0,4));}
+{const FC=window.__FCUT;const fa=FLOORS.find(f=>f.area);if(fa)FC.area.value.set(...fa.area);const cs=FLOORS.slice(1).map(f=>f.cut??-1e4);FC.nb.value=cs.length;FC.bands.value.set(...[...cs,-1e4,-1e4,-1e4,-1e4].slice(0,4));}
 // room height at a spot from the cut map ({cut, low} or null), and picking on the shown floor (draw and erase tools)
 window.__cutAt=(x,z)=>{const f=FLOORS[CUTF],c=f&&f._cpu;if(!c||!c.d)return null;const [x0,z0,w,h]=f.cutFrame;
   const i=Math.floor((x-x0)/w*c.w),j=Math.floor((z-z0)/h*c.h);if(i<0||j<0||i>=c.w||j>=c.h)return null;const k=(j*c.w+i)*4;
   if(c.d[k]===255)return null;const y0=f.cutMin??-30;return {cut:y0+c.d[k]*.1,low:y0+c.d[k+1]*.1};};
 // floor of a point: by height bands, but the room-map floor owns exactly what is inside its rooms
 window.__floorOf=(x,y,z)=>{const B=window.__FCUT.bands.value;let fi=0;for(const [k,c] of [B.x,B.y,B.z,B.w].entries())if(y<=c)fi=k+1;
+  {const A=window.__FCUT.area.value;if(A.z>A.x&&!(x>A.x&&x<A.z&&z>A.y&&z<A.w))fi=0;}
   if(CUTF>0&&FLOORS[CUTF]._cpu){const r=window.__cutAt(x,z);if(r&&y>=r.low&&y<=r.cut+.5)fi=CUTF;else if(fi===CUTF)fi=CUTF-1;}return fi;};
 window.__floorPick=ray=>{if(window.__floorCut==null)return undefined;const f=window.__floorObj,pt=new THREE.Vector3(),PL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
   let y=f.markY??(f.cut-5);for(let it=0;it<4;it++){PL.constant=-y;if(!ray.intersectPlane(PL,pt))return null;const c=window.__cutAt(pt.x,pt.z);if(!c)break;const ny=c.low+1.2;if(Math.abs(ny-y)<.05)break;y=ny;}
@@ -609,7 +611,7 @@ const pq=new THREE.Vector3();
 function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){let vis=layerOn[m.layer]&&(m.layer==='you'||m.layer==='goal'||m.layer==='find'||(m.layer==='exfil'?EX_ON.has(m.sub):m.layer==='loot'?LOOT_ON.has(m.sub):m.layer==='pmc'?SP_ON.has(m.sub):m.layer==='scav'?SC_ON.has(m.sub):m.bossRef?m.bossRef.on:true));
   if(vis&&walking&&cp.distanceTo(m.v)>(m.layer==='loot'?120:400))vis=false;
   if(vis&&!walking&&m.layer==='loot'&&cp.distanceTo(m.v)>(m.sub.startsWith('l_')?320:700))vis=false;   // loot icons appear as you zoom in
-  if(vis&&window.__floorCut!=null&&(m.v.y>window.__floorCut+1.5||m.v.y<window.__floorLow-.5)&&m.layer!=='you'&&m.layer!=='goal'&&m.layer!=='note')vis=false;   // floors: markers of other floors
+  if(vis&&window.__floorCut!=null&&(!window.__floorArea||(m.v.x>window.__floorArea[0]&&m.v.x<window.__floorArea[2]&&m.v.z>window.__floorArea[1]&&m.v.z<window.__floorArea[3]))&&(m.v.y>window.__floorCut+1.5||m.v.y<window.__floorLow-.5)&&m.layer!=='you'&&m.layer!=='goal'&&m.layer!=='note')vis=false;   // floors: markers of other floors
   if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
   if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){if(!m.tf){m.tf=1;m.d.style.left='0';m.d.style.top='0';}m.d.style.transform='translate3d('+((pq.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}}}
 window.__layers=(b,e,l,sn,pm,sc)=>{for(const [id,on,k] of [['lBoss',b,'boss'],['lExfil',e,'exfil'],['lLoot',l,'loot'],['lSnipe',sn,'snipe'],['lPmc',pm,'pmc'],['lScav',sc,'scav']])if(!!layerOn[k]!==!!on)$(id).click();};
