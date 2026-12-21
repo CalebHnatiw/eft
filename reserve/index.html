@@ -308,7 +308,8 @@ let roadTex=null;
 if(false)try{const bmp=await createImageBitmap(await fetch('roadmask.png').then(r=>r.blob()),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const cv=new OffscreenCanvas(bmp.width,bmp.height),cx=cv.getContext('2d');cx.drawImage(bmp,0,0);const id=cx.getImageData(0,0,bmp.width,bmp.height);
   roadTex=new THREE.DataTexture(new Uint8Array(id.data.buffer),bmp.width,bmp.height,THREE.RGBAFormat);roadTex.magFilter=THREE.NearestFilter;roadTex.minFilter=THREE.NearestFilter;roadTex.needsUpdate=true;}catch(e){}
-function clipToPlay(mat,ch,ground){if(!playTex)return mat;mat.onBeforeCompile=sh=>{sh.uniforms.playMask={value:playTex};sh.uniforms.eraseMask={value:eraseTex};sh.uniforms.roadMask={value:roadTex||eraseTex};
+window.__FCUT=window.__FCUT||{tex:{value:null},on:{value:0},only:{value:0},fr:{value:new THREE.Vector4(0,0,1,1)},y0:{value:-30},bands:{value:new THREE.Vector4(-1e4,-1e4,-1e4,-1e4)},nb:{value:0},has:{value:0},k:{value:0}};   // floors: roof cut map (floors_patch.py)
+function clipToPlay(mat,ch,ground){const FCU=window.__FCUT;if(!playTex)return mat;mat.onBeforeCompile=sh=>{sh.uniforms.playMask={value:playTex};sh.uniforms.fcTex=FCU.tex;sh.uniforms.fcOn=FCU.on;sh.uniforms.fcFr=FCU.fr;sh.uniforms.fcY0=FCU.y0;sh.uniforms.fcOnly=FCU.only;sh.uniforms.fcBands=FCU.bands;sh.uniforms.fcHas=FCU.has;sh.uniforms.fcK=FCU.k;sh.uniforms.eraseMask={value:eraseTex};sh.uniforms.roadMask={value:roadTex||eraseTex};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPlayW;').replace('#include <project_vertex>',`#include <project_vertex>
     vec4 pw=vec4(transformed,1.0);
     #ifdef USE_BATCHING
@@ -316,12 +317,12 @@ function clipToPlay(mat,ch,ground){if(!playTex)return mat;mat.onBeforeCompile=sh
     #endif
     vPlayW=(modelMatrix*pw).xyz;`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vPlayW;uniform sampler2D playMask;uniform sampler2D eraseMask;uniform sampler2D roadMask;
+varying vec3 vPlayW;uniform sampler2D playMask;uniform sampler2D fcTex;uniform float fcOn;uniform vec4 fcFr;uniform float fcY0;uniform float fcOnly;uniform vec4 fcBands;uniform float fcHas;uniform float fcK;uniform sampler2D eraseMask;uniform sampler2D roadMask;
 float mh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y)*2.-1.;}`)
   .replace('void main() {',`void main() {
-    vec2 puv=vec2((vPlayW.x+350.)/690.,(vPlayW.z+360.)/610.);vec4 pm=texture2D(playMask,puv);if((${ch}==0?pm.r:pm.g)<.5)discard;
-    if(texture2D(eraseMask,puv).r>.5)discard;${ground&&roadTex?`
+    vec2 puv=vec2((vPlayW.x+350.)/690.,(vPlayW.z+360.)/610.);vec4 pm=texture2D(playMask,puv);if((${ch}==0?pm.r:pm.g)<.5)discard;if(fcOn>.5){vec2 cu=(vPlayW.xz-fcFr.xy)/fcFr.zw;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.){vec4 cc=texture2D(fcTex,cu);if(cc.r<.999){if(vPlayW.y>fcY0+cc.r*25.5)discard;if(fcOnly>.5&&vPlayW.y<fcY0+cc.g*25.5)discard;}else if(fcOnly>.5)discard;}else if(fcOnly>.5)discard;}
+    int ev=int(texture2D(eraseMask,puv).r*255.+.5);if(ev==255)discard;if(ev>0){int fi=0;for(int k=0;k<4;k++)if(vPlayW.y<=fcBands[k])fi=k+1;if(fcHas>.5){int kk=int(fcK+.5);vec2 eu=(vPlayW.xz-fcFr.xy)/fcFr.zw;vec4 ec=texture2D(fcTex,eu);bool inR=eu.x>0.&&eu.x<1.&&eu.y>0.&&eu.y<1.&&ec.r<.999&&vPlayW.y>=fcY0+ec.g*25.5&&vPlayW.y<=fcY0+ec.r*25.5+.5;if(inR)fi=kk;else if(fi==kk)fi=kk-1;}if(((ev>>fi)&1)==1)discard;}${ground&&roadTex?`
     vec4 rm=texture2D(roadMask,puv);if(rm.r>.5){float ry=(rm.g*65280.+rm.b*255.)/100.-100.;if(vPlayW.y<ry+.6&&vPlayW.y>ry-3.)discard;}`:''}`);};
   mat.customProgramCacheKey=()=>'clipEm'+ch+(ground?'g':'');return mat;}
 const inPlay=(x,z,ch)=>{if(!PM.r)return true;const c=Math.floor(x+350),r=Math.floor(z+360);if(c<0||r<0||c>=PM.w||r>=PM.h)return false;return (ch==='g'?PM.g:ch==='b'?PM.b:PM.r)[r*PM.w+c]>127;};
@@ -443,15 +444,37 @@ window.__chunks=()=>{const o={};for(const k in LEVELS){const L=LEVELS[k];if(L.ch
 // ---------- floors (Caleb, 2026-12-21; tools/web/floors_patch.py) ----------
 // A floor cuts the scene away above its height (one clipping plane for everything, shadows included), can hide the ground
 // (Reserve's bunkers), and hides markers above the cut. data.json "floors" decides the list; no floors, no buttons.
-window.__floorCut=null;const FLOORS=data.floors||[];
+window.__floorCut=null;const FLOORS=data.floors||[];let fcSun=null;
 function setFloor(i){const f=FLOORS[i];if(!f)return;window.__floorCut=f.cut==null?null:f.cut;
+  const FC=window.__FCUT;FC.on.value=0;
+  if(f.cutMap){FC.on.value=1;FC.only.value=f.only?1:0;
+    if(fcSun==null){fcSun=sun.castShadow;sun.castShadow=false;}}
+  else if(fcSun!=null){sun.castShadow=fcSun;fcSun=null;}
   renderer.clippingPlanes=window.__floorCut==null?[]:[new THREE.Plane(new THREE.Vector3(0,-1,0),window.__floorCut)];
-  for(const m of terrMeshes)m.visible=!f.hideTerrain;
+  for(const m of terrMeshes)m.visible=!f.hideTerrain;window.__floorIdx=i;
+  if(typeof placeGrp!=='undefined')for(const o of placeGrp.children)o.visible=window.__floorCut==null||o.userData.py==null||o.userData.py<=window.__floorCut;   // place rings and beams of cut-away floorswindow.__floorObj=f;
   [...$('floorBar').children].forEach((b,k)=>b.classList.toggle('on',k===i));
   if(typeof PERF!=='undefined')PERF.shadowStale=true;window.__wake?.(6);}
 if(FLOORS.length>1){const bar=$('floorBar');FLOORS.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.name;
   b.title='Show '+f.name+(f.cut==null?'':' (everything above it is cut away)');if(i===0)b.className='on';b.onclick=()=>setFloor(i);bar.appendChild(b);});}
 window.__floor=setFloor;
+// the room map (one floor may have one) loads at start: it decides which floor an object or erase stroke belongs to
+const CUTF=FLOORS.findIndex(f=>f.cutMap);
+if(CUTF>0){const f=FLOORS[CUTF],FC=window.__FCUT;f._tex=new THREE.TextureLoader().load(f.cutMap,()=>{FC.has.value=1;window.__wake?.(6);});f._tex.flipY=false;
+  f._tex.magFilter=f._tex.minFilter=THREE.NearestFilter;f._tex.generateMipmaps=false;FC.tex.value=f._tex;FC.fr.value.set(...f.cutFrame);FC.y0.value=f.cutMin??-30;FC.k.value=CUTF;
+  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});
+    x.drawImage(im,0,0);f._cpu={w:im.width,h:im.height,d:x.getImageData(0,0,im.width,im.height).data};window.__eraseRebuild?.();};im.src=f.cutMap;}
+{const FC=window.__FCUT;const cs=FLOORS.slice(1).map(f=>f.cut??-1e4);FC.nb.value=cs.length;FC.bands.value.set(...[...cs,-1e4,-1e4,-1e4,-1e4].slice(0,4));}
+// room height at a spot from the cut map ({cut, low} or null), and picking on the shown floor (draw and erase tools)
+window.__cutAt=(x,z)=>{const f=FLOORS[CUTF],c=f&&f._cpu;if(!c||!c.d)return null;const [x0,z0,w,h]=f.cutFrame;
+  const i=Math.floor((x-x0)/w*c.w),j=Math.floor((z-z0)/h*c.h);if(i<0||j<0||i>=c.w||j>=c.h)return null;const k=(j*c.w+i)*4;
+  if(c.d[k]===255)return null;const y0=f.cutMin??-30;return {cut:y0+c.d[k]*.1,low:y0+c.d[k+1]*.1};};
+// floor of a point: by height bands, but the room-map floor owns exactly what is inside its rooms
+window.__floorOf=(x,y,z)=>{const B=window.__FCUT.bands.value;let fi=0;for(const [k,c] of [B.x,B.y,B.z,B.w].entries())if(y<=c)fi=k+1;
+  if(CUTF>0&&FLOORS[CUTF]._cpu){const r=window.__cutAt(x,z);if(r&&y>=r.low&&y<=r.cut+.5)fi=CUTF;else if(fi===CUTF)fi=CUTF-1;}return fi;};
+window.__floorPick=ray=>{if(window.__floorCut==null)return undefined;const f=window.__floorObj,pt=new THREE.Vector3(),PL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  let y=f.markY??(f.cut-5);for(let it=0;it<4;it++){PL.constant=-y;if(!ray.intersectPlane(PL,pt))return null;const c=window.__cutAt(pt.x,pt.z);if(!c)break;const ny=c.low+1.2;if(Math.abs(ny-y)<.05)break;y=ny;}
+  return pt;};
 let current='light';
 function note(){const L=LEVELS[current];$('qNote').textContent=L.stats?`${L.stats.objects.toLocaleString()} objects · ${Math.round(L.stats.tris/1000).toLocaleString()}k triangles`:'';}
 async function setQuality(q){
@@ -486,10 +509,10 @@ for(const p of (data.places||[])){const big=p.kind==='big',col=big?0xffb020:0x6f
   for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;for(const rr of [p.r-Wd/2,p.r+Wd/2]){const x=p.x+Math.cos(a)*rr,z=p.z+Math.sin(a)*rr;pos.push(x,under?p.y+.6:heightAt(x,z)+.6,z);}}
   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
-  const ring=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:big?.8:.7,depthTest:false,depthWrite:false,side:THREE.DoubleSide,fog:false}));ring.renderOrder=7;placeGrp.add(ring);
+  const ring=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:big?.8:.7,depthTest:false,depthWrite:false,side:THREE.DoubleSide,fog:false}));ring.renderOrder=7;placeGrp.add(ring);ring.userData.py=p.y;
   const y0=Math.max(heightAt(p.x,p.z),p.y),h=big?80:45;
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(big?1:.6,big?1:.6,h,10,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false,fog:false}));
-  beam.position.set(p.x,y0+h/2,p.z);beam.renderOrder=6;placeGrp.add(beam);
+  beam.position.set(p.x,y0+h/2,p.z);beam.renderOrder=6;placeGrp.add(beam);beam.userData.py=p.y;
   const d=document.createElement('div');d.className='place '+(big?'big':'small');d.innerHTML=`<span class="pic">${p.icon}</span>`;d.appendChild(document.createTextNode(p.name));$('lbl').appendChild(d);
   lab.push({d,v:new THREE.Vector3(p.x,y0+h+1,p.z),place:true,py:p.y});}
 function applyPlaces(){placeGrp.visible=showPlaces;for(const k in LEVELS){const L=LEVELS[k];if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(L.bmat)L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);if(!L.mesh||!L.bldI)continue;for(const id of L.bldI)L.mesh.setColorAt(id,showPlaces?HL_ON:HL_OFF);}wake(5);}
@@ -584,7 +607,6 @@ const pq=new THREE.Vector3();
 function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){let vis=layerOn[m.layer]&&(m.layer==='you'||m.layer==='goal'||m.layer==='find'||(m.layer==='exfil'?EX_ON.has(m.sub):m.layer==='loot'?LOOT_ON.has(m.sub):m.layer==='pmc'?SP_ON.has(m.sub):m.layer==='scav'?SC_ON.has(m.sub):m.bossRef?m.bossRef.on:true));
   if(vis&&walking&&cp.distanceTo(m.v)>(m.layer==='loot'?120:400))vis=false;
   if(vis&&!walking&&m.layer==='loot'&&cp.distanceTo(m.v)>(m.sub.startsWith('l_')?320:700))vis=false;   // loot icons appear as you zoom in
-  if(vis&&window.__floorCut!=null&&m.v.y>window.__floorCut+1.5&&m.layer!=='you'&&m.layer!=='goal')vis=false;   // floors: markers above the cut
   if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
   if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){if(!m.tf){m.tf=1;m.d.style.left='0';m.d.style.top='0';}m.d.style.transform='translate3d('+((pq.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}}}
 window.__layers=(b,e,l,sn,pm,sc)=>{for(const [id,on,k] of [['lBoss',b,'boss'],['lExfil',e,'exfil'],['lLoot',l,'loot'],['lSnipe',sn,'snipe'],['lPmc',pm,'pmc'],['lScav',sc,'scav']])if(!!layerOn[k]!==!!on)$(id).click();};
@@ -879,12 +901,13 @@ window.__quest=t=>{const r=search(t);if(r[0])addQuest(r[0]);return r.map(Q=>Q.na
 // ---------- cleanup strokes baked in from the map's editing (read-only) ----------
 {
 const hidden=new Set();let strokes=[];
-function stamp(x,z,r){const c0=Math.floor((x-r+350)/.5),c1=Math.ceil((x+r+350)/.5),r0=Math.floor((z-r+360)/.5),r1=Math.ceil((z+r+360)/.5);
+function floorOfY(x,y,z){return window.__floorOf?window.__floorOf(x,y,z):0;}
+function stamp(x,z,r,fl){const bit=fl==null?255:(1<<fl);const c0=Math.floor((x-r+350)/.5),c1=Math.ceil((x+r+350)/.5),r0=Math.floor((z-r+360)/.5),r1=Math.ceil((z+r+360)/.5);
   for(let rr=Math.max(0,r0);rr<=Math.min(EH-1,r1);rr++)for(let cc=Math.max(0,c0);cc<=Math.min(EW-1,c1);cc++){
-    const px=cc*.5-350+.25,pz=rr*.5-360+.25;if((px-x)**2+(pz-z)**2<=r*r)ERASE[rr*EW+cc]=255;}
-  const L=LEVELS[current];if(L&&L.bid&&L.mesh){const B=L.bid;for(let i=0;i<B.length;i+=3){if(hidden.has(B[i]))continue;if((B[i+1]-x)**2+(B[i+2]-z)**2<=r*r){hidden.add(B[i]);try{L.mesh.setVisibleAt(B[i],false);}catch(e){}}}}}
-function strokeSeg(a,b,r){const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.ceil(d/(r*.4)));for(let i=1;i<=n;i++)stamp(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r);}
-function rebuild(){ERASE.fill(0);hidden.clear();for(const s of strokes){stamp(s.pts[0][0],s.pts[0][1],s.r);for(let i=1;i<s.pts.length;i++)strokeSeg(s.pts[i-1],s.pts[i],s.r);}eraseTex.needsUpdate=true;window.__cullForce=true;}
+    const px=cc*.5-350+.25,pz=rr*.5-360+.25;if((px-x)**2+(pz-z)**2<=r*r){const o=ERASE[rr*EW+cc];ERASE[rr*EW+cc]=bit===255||o===255?255:(o|bit);}}
+  const L=LEVELS[current];if(L&&L.bid&&L.mesh){const B=L.bid;for(let i=0;i<B.length;i+=3){if(hidden.has(B[i]))continue;if((B[i+1]-x)**2+(B[i+2]-z)**2<=r*r&&(bit===255||(L.bidY&&floorOfY(B[i+1],L.bidY[i/3],B[i+2])===fl))){hidden.add(B[i]);try{L.mesh.setVisibleAt(B[i],false);}catch(e){}}}}}
+function strokeSeg(a,b,r,fl){const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.ceil(d/(r*.4)));for(let i=1;i<=n;i++)stamp(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r,fl);}
+function rebuild(){ERASE.fill(0);hidden.clear();for(const s of strokes){stamp(s.pts[0][0],s.pts[0][1],s.r,s.fl);for(let i=1;i<s.pts.length;i++)strokeSeg(s.pts[i-1],s.pts[i],s.r,s.fl);}eraseTex.needsUpdate=true;window.__cullForce=true;}
 window.__eraseRebuild=rebuild;window.__eraseHidden=hidden;
 fetch('erase.json').then(r=>r.ok?r.json():[]).then(a=>{strokes=a;rebuild();}).catch(()=>{});
 }
