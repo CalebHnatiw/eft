@@ -149,7 +149,7 @@ canvas{height:100vh;height:100dvh;touch-action:none}
   <button id="bShadow" class="on">Shadows</button>
   <button id="bTrees" class="on" title="Show or hide trees and bushes">Trees</button>
   <button id="bPlaces" class="on" title="Named places: rings, light beams and labels you can see through the forest, and buildings lit up">Places</button>
-  <span id="floorBar"></span>
+  <span id="floorBar"></span><button id="bPlan" class="on" hidden title="Clean view: only this floor, calm colours, thick walls, small clutter hidden. Turn off to see every detailed object">Simple</button>
   <button id="bReset">Reset view</button>
 </div>
 <div class="hud" id="quality">Quality
@@ -204,6 +204,17 @@ import * as THREE from 'three';
 import * as EFT from '../lib/eftpack.js?v=750aac1b';
 import {MapControls} from 'three/addons/controls/MapControls.js';
 import {MeshBVH} from 'https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js';
+// ---------- clean floor style uniforms (tools/web/plan_patch.py) ----------
+const STU={stMask:{value:null},stMaskOn:{value:0},stMaskFr:{value:new THREE.Vector4(0,0,1,1)},stOn:{value:0},stLow:{value:-1e9},stFloor:{value:0},stDesat:{value:.25},stFloorC:{value:new THREE.Color(0xd9d4c8)},stWallC:{value:new THREE.Color(0x343c46)}};
+window.__STYHOOK=(sh)=>{Object.assign(sh.uniforms,STU);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float stOn,stLow,stFloor,stDesat,stMaskOn;uniform vec3 stFloorC,stWallC;uniform sampler2D stMask;uniform vec4 stMaskFr;')
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  if(stOn>.5){if(vPlayW.y<stLow)discard;if(stMaskOn>.5){vec2 mu=(vPlayW.xz-stMaskFr.xy)/stMaskFr.zw;if(mu.x<0.||mu.x>1.||mu.y<0.||mu.y>1.||texture2D(stMask,mu).r<.5)discard;}
+    vec3 nW=normalize((vec4(normal,0.)*viewMatrix).xyz);float up=abs(nW.y);float h=vPlayW.y-stFloor;if(fcOn>.5){vec2 fu=(vPlayW.xz-fcFr.xy)/fcFr.zw;vec4 fq=texture2D(fcTex,fu);if(fq.r<.999)h=vPlayW.y-(fcY0+fq.g*25.5+1.2);}
+    vec3 b=diffuseColor.rgb;float g=dot(b,vec3(.299,.587,.114));vec3 c=mix(b,vec3(g),stDesat);
+    if(up>.85&&h<.55&&h>-1.5)c=stFloorC;else if(up<.3&&h>1.6)c=stWallC;
+    diffuseColor.rgb=c;}`);};
+
 {
 const $=id=>document.getElementById(id);
 var PRE10='(pre-1.0 odds, could be different since the 1.0 release)';   // every loot chance is from before the 1.0 release
@@ -331,6 +342,7 @@ float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i)
     vec2 puv=vec2((vPlayW.x+260.)/360.,(vPlayW.z+130.)/500.);vec4 pm=texture2D(playMask,puv);if((${ch}==0?pm.r:pm.g)<.5)discard;if(vPlayW.y>fcFlat&&vPlayW.x>fcArea.x&&vPlayW.x<fcArea.z&&vPlayW.z>fcArea.y&&vPlayW.z<fcArea.w)discard;if(fcOn>.5){vec2 cu=(vPlayW.xz-fcFr.xy)/fcFr.zw;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.){vec4 cc=texture2D(fcTex,cu);if(cc.r<.999){if(vPlayW.y>fcY0+cc.r*25.5)discard;if(fcOnly>.5&&vPlayW.y<fcY0+cc.g*25.5)discard;}else if(fcOnly>.5)discard;}else if(fcOnly>.5)discard;}
     int ev=int(texture2D(eraseMask,puv).r*255.+.5);if(ev==255)discard;if(ev>0){int fi=0;for(int k=0;k<4;k++)if(vPlayW.y<=fcBands[k])fi=k+1;if(fcArea.z>fcArea.x&&!(vPlayW.x>fcArea.x&&vPlayW.x<fcArea.z&&vPlayW.z>fcArea.y&&vPlayW.z<fcArea.w))fi=0;if(fcHas>.5){int kk=int(fcK+.5);vec2 eu=(vPlayW.xz-fcFr.xy)/fcFr.zw;vec4 ec=texture2D(fcTex,eu);bool inR=eu.x>0.&&eu.x<1.&&eu.y>0.&&eu.y<1.&&ec.r<.999&&vPlayW.y>=fcY0+ec.g*25.5&&vPlayW.y<=fcY0+ec.r*25.5+.5;if(inR)fi=kk;else if(fi==kk)fi=kk-1;}if(((ev>>fi)&1)==1)discard;}${ground&&roadTex?`
     vec4 rm=texture2D(roadMask,puv);if(rm.r>.5){float ry=(rm.g*65280.+rm.b*255.)/100.-100.;if(vPlayW.y<ry+.6&&vPlayW.y>ry-3.)discard;}`:''}`);};
+  {const ob=mat.onBeforeCompile;mat.onBeforeCompile=sh=>{ob(sh);window.__STYHOOK?.(sh);};}
   mat.customProgramCacheKey=()=>'clipEm'+ch+(ground?'g':'');return mat;}
 const inPlay=(x,z,ch)=>{if(!PM.r)return true;const c=Math.floor(x+260),r=Math.floor(z+130);if(c<0||r<0||c>=PM.w||r>=PM.h)return false;return (ch==='g'?PM.g:ch==='b'?PM.b:PM.r)[r*PM.w+c]>127;};
 const TS=TEST?8:1;const terrMeshes=[];
@@ -463,6 +475,7 @@ function setFloor(i){const f=FLOORS[i];if(!f)return;window.__floorCut=f.cut==nul
   window.__floorLow=f.cut==null?-1e9:(FLOORS[i+1]?.cut??-1e9);   // the floor below starts here: its markers and places hide
   try{for(const o of placeGrp.children)o.visible=window.__floorCut==null||o.userData.py==null||(o.userData.py<=window.__floorCut&&o.userData.py>=window.__floorLow);}catch(e){}   // place rings and beams of cut-away floors (placeGrp may not exist yet)
   [...$('floorBar').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+  window.__planApply?.();window.__r3draw?.();
   if(typeof PERF!=='undefined')PERF.shadowStale=true;window.__wake?.(6);}
 if(FLOORS.length>1){const bar=$('floorBar');FLOORS.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.name;
   b.title='Show '+f.name+(f.cut==null?'':' (everything above it is cut away)');if(i===0)b.className='on';b.onclick=()=>setFloor(i);bar.appendChild(b);});}
@@ -486,6 +499,34 @@ window.__floorOf=(x,y,z)=>{const B=window.__FCUT.bands.value;let fi=0;for(const 
 window.__floorPick=ray=>{if(window.__floorCut==null)return undefined;const f=window.__floorObj,pt=new THREE.Vector3(),PL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
   let y=f.markY??(f.cut-5);for(let it=0;it<4;it++){PL.constant=-y;if(!ray.intersectPlane(PL,pt))return null;const c=window.__cutAt(pt.x,pt.z);if(!c)break;const ny=c.low+1.2;if(Math.abs(ny-y)<.05)break;y=ny;}
   return pt;};
+// ---------- clean floor style (Caleb, 2026-12-21; tools/web/plan_patch.py) ----------
+let PLAN=null,planOn=true;const planGrp={};
+const PLM={slab:new THREE.MeshStandardMaterial({color:0xd9d4c8,roughness:.95}),wall:new THREE.MeshStandardMaterial({color:0x20262e,roughness:.8}),black:new THREE.MeshBasicMaterial({color:0x050505})};
+function planShape(g){const sh=new THREE.Shape(g.o.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of g.h)sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh;}
+function buildPlan(P){const grp=new THREE.Group();
+  for(const g of P.floors){const m=new THREE.Mesh(new THREE.ShapeGeometry(planShape(g)),PLM.slab);m.rotation.x=-Math.PI/2;m.position.y=g.y-.05;m.receiveShadow=true;grp.add(m);}
+  for(const g of P.walls){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(planShape(g),{depth:2.9,bevelEnabled:false,curveSegments:1}),PLM.wall);
+    m.rotation.x=-Math.PI/2;m.position.y=g.y;m.castShadow=true;m.receiveShadow=true;grp.add(m);}
+  for(const g of (P.black||[])){const m=new THREE.Mesh(new THREE.ShapeGeometry(planShape(g)),PLM.black);m.rotation.x=-Math.PI/2;m.position.y=g.y+.08;grp.add(m);}   // closed-off areas
+  if(P.mask){const t=new THREE.TextureLoader().load(P.mask,()=>window.__wake?.(6));t.flipY=false;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;grp.userData.mask=t;}
+  grp.visible=false;scene.add(grp);return grp;}
+function tinyHide(){for(const k in LEVELS){const L=LEVELS[k];if(!L.chunks)continue;for(const c of L.chunks){const t=c.tiny;if(!t||t.__sty)continue;
+  t.__sty=1;t.__v=t.visible;Object.defineProperty(t,'visible',{get(){return this.__v&&!window.__styOn;},set(v){this.__v=v;},configurable:true});}}}   // tiny clutter hidden in the clean style
+window.__planApply=()=>{const f=window.__floorObj,on=!!(planOn&&f&&f.cut!=null&&f.markY!=null);window.__styOn=on;
+  STU.stOn.value=on?1:0;if(on){STU.stFloor.value=f.markY;STU.stLow.value=f.styleLow??(f.markY-.6);}
+  for(const k in planGrp)planGrp[k].visible=false;
+  STU.stMaskOn.value=0;
+  if(on&&PLAN&&PLAN[f.name]){const g=planGrp[f.name]??=buildPlan(PLAN[f.name]);g.visible=true;
+    if(g.userData.mask){STU.stMask.value=g.userData.mask;STU.stMaskFr.value.set(...PLAN[f.name].maskFrame);STU.stMaskOn.value=1;}}   // only this floor's building
+  for(const k in LEVELS){const L=LEVELS[k];if(L.tgrp)L.tgrp.visible=on?false:(()=>{try{return showTrees!==false;}catch(e){return true;}})();}   // no trees on a floor view
+  if(on){tinyHide();for(const m of terrMeshes)m.visible=!(PLAN&&PLAN[f.name]);}   // the slabs stand in for the ground under the building
+  else for(const m of terrMeshes)m.visible=!(f&&f.hideTerrain);
+  const b=$('bPlan');if(b){b.hidden=!(f&&f.cut!=null&&f.markY!=null);b.classList.toggle('on',planOn);}
+  if(typeof PERF!=='undefined')PERF.shadowStale=true;window.__wake?.(6);};
+fetch('plan.json').then(r=>r.ok?r.json():null).then(p=>{PLAN=p;window.__planApply();}).catch(()=>{});
+setInterval(()=>{if(window.__styOn)tinyHide();},1500);   // chunks rebuilt after an erase get the same treatment
+$('bPlan').onclick=()=>{planOn=!planOn;window.__planApply();};
+window.__plan=v=>{planOn=v;window.__planApply();};
 let current='light';
 function note(){const L=LEVELS[current];$('qNote').textContent=L.stats?`${L.stats.objects.toLocaleString()} objects · ${Math.round(L.stats.tris/1000).toLocaleString()}k triangles`:'';}
 async function setQuality(q){
