@@ -1,0 +1,4981 @@
+{
+"exfils": [
+{
+"name": "Nakatani Basement Stairs",
+"kind": "scav",
+"id": "Nakatani_stairs_free_exit",
+"p": [
+16.12,
+14.76,
+335.06
+]
+},
+{
+"name": "Nakatani Basement Stairs",
+"kind": "pmc",
+"id": "Nakatani_stairs_free_exit",
+"p": [
+16.12,
+14.76,
+335.06
+]
+},
+{
+"name": "Scav Checkpoint (Co-op)",
+"kind": "shared",
+"id": "Scav_coop_exit",
+"p": [
+-25.22,
+24.51,
+-79.54
+],
+"note": "co-op: PMC and scav together"
+},
+{
+"name": "Tartowers Sales Office",
+"kind": "secret",
+"id": "groundzero_secret_adaptation",
+"p": [
+-190.8,
+17.64,
+133.39
+]
+},
+{
+"name": "Mira Ave (Flare)",
+"kind": "pmc",
+"id": "Sniper_exit",
+"p": [
+-218.23,
+17.99,
+-38.51
+],
+"note": "fire a red flare in the zone, then wait"
+},
+{
+"name": "Emercom Checkpoint",
+"kind": "scav",
+"id": "Unity_free_exit",
+"p": [
+-151.63,
+24.66,
+-97.46
+]
+},
+{
+"name": "Emercom Checkpoint",
+"kind": "pmc",
+"id": "Unity_free_exit",
+"p": [
+-151.63,
+24.66,
+-97.46
+]
+},
+{
+"name": "Police Cordon V-Ex",
+"kind": "pmc",
+"id": "Sandbox_VExit",
+"p": [
+19.51,
+23.71,
+114.94
+],
+"note": "car: pay the driver in roubles; leaves after a short wait"
+},
+{
+"name": "Transit to Streets of Tarkov",
+"kind": "transit",
+"id": "Road_to_streets",
+"p": [
+-222.83,
+15.99,
+65.72
+]
+},
+{
+"name": "Transit to The Lab",
+"kind": "transit",
+"id": "Road_to_labs",
+"p": [
+60.82,
+24.16,
+35.47
+]
+}
+],
+"bosses": [],
+"boss": [],
+"snipers": [
+{
+"zone": "SniperFiringZone_03",
+"name": "Sniper scav zone",
+"p": [
+-227.85,
+27.14,
+-42.09
+]
+},
+{
+"zone": "SniperFiringZone_02",
+"name": "Sniper scav zone",
+"p": [
+88.15,
+31.41,
+137.46
+]
+},
+{
+"zone": "SniperFiringZone_01",
+"name": "Sniper scav zone",
+"p": [
+45.8,
+31.41,
+295.74
+]
+},
+{
+"zone": "SniperFiringZone_01",
+"name": "Sniper scav zone",
+"p": [
+69.2,
+31.41,
+289.2
+]
+}
+],
+"loot": [
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-59.14,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-59.14,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-59.14,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-59.14,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+24.31,
+30.5,
+84.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+24.31,
+30.5,
+84.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+24.31,
+30.5,
+84.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+24.31,
+30.5,
+84.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-54.51,
+24.23,
+148.03
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-54.51,
+24.23,
+148.03
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-54.51,
+24.23,
+148.03
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-54.51,
+24.23,
+148.03
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.89,
+33.63,
+274.52
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.89,
+33.63,
+274.52
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.89,
+33.63,
+274.52
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.89,
+33.63,
+274.52
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.63,
+33.63,
+274.93
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.63,
+33.63,
+274.93
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.63,
+33.63,
+274.93
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-112.63,
+33.63,
+274.93
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-58.66,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-58.66,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-58.66,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-58.66,
+31.71,
+150.37
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+15.04,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+15.04,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+15.04,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+15.04,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.09,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.09,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.09,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.09,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+14.55,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+14.55,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+14.55,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+14.55,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-84.03,
+27.16,
+-89.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-84.03,
+27.16,
+-89.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-84.03,
+27.16,
+-89.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-84.03,
+27.16,
+-89.9
+]
+},
+{
+"cat": "jacket",
+"name": "Jacket (keys)",
+"p": [
+-97.69,
+16.09,
+44.35
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.9
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-52.07,
+24.24,
+174.5
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-52.07,
+24.24,
+174.5
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+11.7,
+30.49,
+39.79
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+11.7,
+30.49,
+39.79
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+11.7,
+30.49,
+39.79
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+11.7,
+30.49,
+39.79
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-52.07,
+24.24,
+174.02
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-52.07,
+24.24,
+174.02
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-52.07,
+24.24,
+174.02
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.44
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.44
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.44
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-117.78,
+23.97,
+196.44
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-111.81,
+33.63,
+270.51
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-111.81,
+33.63,
+270.51
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-111.81,
+33.63,
+270.51
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-111.81,
+33.63,
+270.51
+]
+},
+{
+"cat": "jacket",
+"name": "Jacket (keys)",
+"p": [
+-98.4,
+16.08,
+44.35
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-138.26,
+27.16,
+-98.45
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-138.26,
+27.16,
+-98.45
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-138.26,
+27.16,
+-98.45
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-138.26,
+27.16,
+-98.45
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.58,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.58,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.58,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-38.58,
+31.71,
+137.11
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+17.87,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+17.87,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+17.87,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+17.87,
+30.49,
+39.84
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-56.66,
+24.24,
+171.99
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-56.66,
+24.24,
+171.99
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-56.66,
+24.24,
+171.99
+]
+},
+{
+"cat": "file",
+"name": "Filing box (documents)",
+"p": [
+-56.66,
+24.24,
+171.99
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-107.31,
+24.77,
+110.75
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-101.47,
+14.92,
+51.08
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-22.45,
+23.8,
+-49.25
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-101.96,
+14.68,
+-6.96
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-15.8,
+24.13,
+71.69
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-111.01,
+27.7,
+201.32
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-87.73,
+23.09,
+-8.36
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-213.57,
+16.0,
+38.27
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-133.89,
+16.92,
+-12.48
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-94.63,
+22.83,
+226.04
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-45.74,
+24.26,
+101.12
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-100.92,
+29.36,
+-26.33
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-181.65,
+21.01,
+48.87
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-222.44,
+16.04,
+154.2
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-2.14,
+23.82,
+4.03
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-109.13,
+27.67,
+176.08
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-106.38,
+14.1,
+53.53
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-81.91,
+14.38,
+181.46
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-183.36,
+20.52,
+45.87
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-20.95,
+23.41,
+251.27
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-126.66,
+22.75,
+-0.85
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-170.44,
+16.09,
+67.59
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-181.65,
+17.25,
+-12.95
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-100.46,
+14.11,
+3.52
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-84.2,
+22.6,
+134.77
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-100.01,
+24.89,
+132.85
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-97.12,
+22.75,
+169.45
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-154.65,
+23.26,
+-99.14
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-16.3,
+23.8,
+83.78
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-56.17,
+22.57,
+70.06
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-54.2,
+13.92,
+-27.84
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-80.54,
+22.6,
+81.87
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-80.0,
+22.6,
+242.35
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-175.43,
+17.73,
+-10.82
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-147.54,
+22.89,
+-95.41
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-51.92,
+23.37,
+-54.74
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-41.02,
+23.42,
+153.52
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-62.04,
+30.86,
+142.2
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+15.44,
+29.74,
+68.55
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+45.95,
+29.65,
+56.39
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-90.45,
+14.98,
+21.74
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+3.7,
+29.66,
+63.73
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-71.13,
+14.9,
+157.15
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-106.12,
+24.94,
+114.18
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.81,
+14.15,
+182.05
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-113.99,
+24.89,
+113.74
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-114.11,
+23.66,
+-5.64
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+18.64,
+30.46,
+51.95
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+23.84,
+30.27,
+81.45
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-93.2,
+14.17,
+141.19
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-17.86,
+24.39,
+-52.02
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-108.26,
+23.08,
+5.28
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-109.35,
+24.02,
+287.72
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+13.57,
+29.66,
+81.39
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.23,
+22.63,
+134.65
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-119.09,
+24.86,
+162.41
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-157.11,
+17.63,
+60.21
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-55.73,
+24.05,
+142.65
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-71.74,
+23.37,
+296.13
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-120.23,
+24.47,
+156.19
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-181.9,
+17.78,
+-4.89
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-64.49,
+15.02,
+28.44
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-124.63,
+23.24,
+29.69
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-101.32,
+22.78,
+220.37
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-73.37,
+15.03,
+126.02
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-49.04,
+24.36,
+142.93
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-17.49,
+23.41,
+157.84
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-122.37,
+24.71,
+118.39
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+23.72,
+29.66,
+56.13
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-200.38,
+16.75,
+103.45
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-112.62,
+23.43,
+-75.07
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-124.15,
+24.99,
+101.49
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-107.98,
+12.41,
+49.45
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-110.14,
+23.58,
+26.6
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+37.27,
+29.69,
+62.92
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-171.22,
+21.37,
+27.5
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-121.45,
+32.81,
+282.34
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-120.36,
+23.43,
+-77.3
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-2.8,
+24.35,
+59.44
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-111.19,
+24.02,
+273.76
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-116.34,
+23.33,
+-96.36
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.91,
+15.35,
+121.93
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-0.48,
+24.35,
+18.98
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-179.28,
+16.92,
+35.3
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-62.07,
+14.76,
+163.03
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-171.33,
+17.37,
+17.8
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-104.54,
+29.43,
+115.71
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-181.78,
+25.09,
+95.35
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-99.72,
+14.5,
+171.21
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-17.18,
+24.24,
+84.11
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-171.06,
+17.15,
+-9.08
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-171.19,
+16.92,
+34.54
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-183.74,
+17.66,
+-38.13
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-139.67,
+23.32,
+-71.79
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-100.55,
+28.89,
+109.17
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-121.68,
+32.8,
+292.64
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-4.57,
+24.27,
+33.23
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-80.8,
+23.03,
+131.54
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-12.54,
+24.04,
+160.15
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-19.76,
+24.04,
+156.23
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-127.59,
+14.89,
+61.35
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-200.23,
+16.6,
+106.34
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-61.05,
+23.38,
+129.77
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-194.22,
+16.94,
+81.7
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-32.51,
+24.19,
+60.08
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-25.28,
+23.95,
+137.21
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-133.12,
+23.27,
+218.23
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-176.71,
+21.37,
+20.37
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-116.97,
+23.41,
+227.16
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-82.17,
+14.19,
+178.84
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+9.9,
+30.46,
+52.34
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-49.94,
+23.97,
+124.28
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-54.36,
+14.56,
+-29.31
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-104.35,
+23.23,
+-12.42
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-122.01,
+23.47,
+23.45
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+27.9,
+30.3,
+52.96
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-144.11,
+23.33,
+229.29
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-113.06,
+33.41,
+277.02
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-194.62,
+16.97,
+-22.86
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-127.86,
+24.85,
+163.44
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+7.68,
+30.26,
+48.02
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-28.83,
+23.81,
+-21.68
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-122.06,
+24.47,
+157.0
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-54.7,
+23.95,
+136.86
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+8.23,
+29.66,
+45.44
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+21.58,
+30.22,
+74.09
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+27.88,
+30.28,
+54.66
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-81.94,
+14.54,
+-57.8
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-110.19,
+23.08,
+-11.32
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-181.98,
+17.78,
+-11.0
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-104.81,
+32.8,
+266.6
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-118.65,
+25.3,
+126.38
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-107.27,
+33.59,
+275.26
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-101.53,
+18.59,
+170.76
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-85.61,
+14.93,
+57.89
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-41.41,
+24.34,
+-6.43
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-84.65,
+14.6,
+-24.88
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-186.69,
+17.67,
+-38.11
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-179.36,
+17.37,
+21.32
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-103.63,
+24.36,
+290.62
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-31.02,
+22.75,
+284.36
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-199.69,
+17.04,
+-4.94
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-95.13,
+27.91,
+220.6
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-88.48,
+14.9,
+132.79
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-187.11,
+17.78,
+-10.9
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-140.38,
+23.43,
+-77.36
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-158.12,
+17.94,
+8.34
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-195.08,
+17.51,
+-43.31
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-79.89,
+14.94,
+149.99
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+45.59,
+29.65,
+67.89
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+10.29,
+24.99,
+-34.53
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-108.0,
+33.55,
+268.93
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-105.4,
+32.8,
+260.19
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-114.79,
+24.02,
+279.49
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-34.56,
+24.36,
+20.18
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-194.8,
+16.74,
+90.54
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-106.53,
+23.33,
+28.24
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-125.44,
+24.93,
+90.91
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-121.39,
+24.39,
+130.86
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-92.38,
+14.82,
+-49.91
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-54.4,
+23.61,
+263.2
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.58,
+14.34,
+116.94
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.82,
+14.53,
+86.39
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+22.97,
+29.66,
+88.85
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-124.42,
+23.41,
+229.51
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+14.67,
+24.17,
+91.98
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.76,
+15.29,
+4.49
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-120.73,
+24.41,
+281.59
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-110.31,
+33.55,
+261.62
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-178.35,
+17.08,
+114.55
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-97.07,
+22.78,
+226.81
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+39.8,
+24.77,
+37.36
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-101.23,
+15.66,
+43.27
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-23.7,
+24.34,
+14.5
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+19.54,
+29.66,
+47.22
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-105.28,
+23.55,
+219.8
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-143.04,
+14.06,
+66.43
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-80.0,
+15.24,
+120.31
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-111.67,
+23.25,
+32.9
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-106.63,
+14.22,
+69.85
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+3.66,
+24.4,
+84.59
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+31.26,
+24.56,
+27.74
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-172.61,
+17.96,
+2.79
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-124.33,
+24.83,
+158.57
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-37.02,
+23.36,
+276.56
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-97.04,
+14.41,
+-5.16
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-88.55,
+15.85,
+97.48
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-126.44,
+24.39,
+134.66
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-83.98,
+14.92,
+-20.92
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-95.32,
+27.29,
+225.14
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-107.79,
+33.43,
+285.95
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-25.04,
+24.2,
+156.13
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-99.09,
+14.59,
+63.6
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+44.58,
+30.17,
+62.17
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-35.83,
+23.15,
+260.15
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-131.2,
+24.93,
+93.58
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+41.33,
+24.63,
+22.1
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-79.02,
+14.69,
+-40.02
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+28.17,
+30.13,
+80.62
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-9.71,
+24.36,
+-43.73
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-179.74,
+16.92,
+30.58
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-105.09,
+33.59,
+273.83
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-109.56,
+24.02,
+284.35
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-12.17,
+23.33,
+327.5
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+10.25,
+22.73,
+326.53
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-191.14,
+16.41,
+69.46
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-81.14,
+23.3,
+289.84
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-57.8,
+15.09,
+107.08
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-113.85,
+22.77,
+-0.42
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-69.0,
+14.91,
+163.88
+]
+},
+{
+"cat": "bag",
+"name": "Sport bag",
+"p": [
+-85.56,
+23.24,
+-67.01
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-114.84,
+2.84,
+509.97
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+47.31,
+24.43,
+28.09
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-225.22,
+16.0,
+89.07
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-82.87,
+23.35,
+241.44
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+24.68,
+24.18,
+-26.73
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-64.28,
+23.31,
+90.9
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-23.27,
+22.74,
+311.75
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-7.71,
+23.83,
+-0.98
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-42.7,
+22.56,
+101.45
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-119.22,
+24.96,
+155.86
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-117.37,
+25.16,
+138.79
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+6.81,
+22.61,
+299.39
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+36.42,
+29.71,
+66.0
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-54.62,
+23.97,
+92.64
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+21.8,
+23.81,
+-21.87
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-184.38,
+22.88,
+103.35
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-66.42,
+23.42,
+190.68
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-215.87,
+16.02,
+14.79
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+10.18,
+24.19,
+30.53
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+15.47,
+22.62,
+301.53
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-139.76,
+17.19,
+-10.93
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-113.54,
+24.66,
+164.46
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+18.38,
+21.48,
+339.11
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+28.57,
+29.93,
+74.63
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-106.06,
+14.36,
+9.5
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-147.25,
+17.19,
+-1.68
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-136.36,
+27.64,
+107.7
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-92.13,
+14.2,
+19.26
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-58.51,
+31.13,
+148.29
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-123.31,
+23.03,
+6.24
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+25.03,
+29.93,
+82.27
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-147.23,
+17.62,
+-9.31
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-123.66,
+23.03,
+13.99
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-111.78,
+33.08,
+276.64
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-101.07,
+13.61,
+49.73
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-105.6,
+24.75,
+84.17
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-95.03,
+23.05,
+226.98
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-106.14,
+12.68,
+46.24
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-127.22,
+15.16,
+60.0
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-105.43,
+14.34,
+69.78
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-151.91,
+17.19,
+-1.49
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-197.05,
+16.46,
+137.69
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-174.69,
+25.3,
+115.7
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-97.74,
+14.36,
+52.67
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-93.97,
+23.05,
+223.66
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-95.29,
+14.43,
+-9.73
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+27.38,
+30.21,
+71.99
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-122.19,
+25.17,
+129.96
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-96.49,
+23.05,
+226.23
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-123.44,
+23.03,
+25.76
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-170.82,
+24.99,
+116.09
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-129.45,
+23.03,
+9.53
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-129.63,
+23.83,
+21.16
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-127.87,
+23.03,
+20.66
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-128.91,
+24.66,
+163.72
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+25.0,
+29.93,
+87.08
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-106.88,
+12.67,
+48.34
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-194.39,
+16.46,
+129.52
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-104.13,
+12.68,
+47.19
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-97.17,
+24.67,
+88.68
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-48.82,
+31.13,
+131.25
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-134.17,
+17.19,
+-10.29
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-98.23,
+14.95,
+43.79
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+18.33,
+17.32,
+331.88
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-136.63,
+17.19,
+-14.59
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-170.35,
+24.67,
+80.92
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-97.23,
+14.21,
+42.52
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-76.88,
+14.28,
+-33.23
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-115.82,
+25.19,
+93.64
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-129.5,
+25.15,
+165.45
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-188.69,
+16.46,
+134.66
+]
+},
+{
+"cat": "tool",
+"name": "Toolbox",
+"p": [
+-115.43,
+23.42,
+171.0
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-220.23,
+16.23,
+126.79
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-127.87,
+23.41,
+275.24
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-35.9,
+22.85,
+-80.03
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-3.97,
+22.75,
+333.76
+]
+},
+{
+"cat": "safe",
+"name": "Safe",
+"p": [
+-70.94,
+23.28,
+313.07
+]
+},
+{
+"cat": "safe",
+"name": "Safe",
+"p": [
+12.98,
+23.28,
+333.4
+]
+},
+{
+"cat": "safe",
+"name": "Safe",
+"p": [
+-54.81,
+23.97,
+155.26
+]
+},
+{
+"cat": "safe",
+"name": "Safe",
+"p": [
+-200.28,
+16.62,
+123.84
+]
+},
+{
+"cat": "safe",
+"name": "Safe",
+"p": [
+-5.54,
+23.45,
+295.51
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-79.61,
+22.6,
+107.11
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-234.26,
+16.02,
+62.47
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-29.39,
+23.8,
+8.72
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-74.84,
+22.81,
+92.06
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-112.67,
+23.4,
+299.47
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-44.79,
+21.87,
+149.93
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-61.48,
+22.89,
+89.42
+]
+},
+{
+"cat": "cash",
+"name": "Cash register",
+"p": [
+-28.68,
+23.15,
+340.96
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-67.94,
+14.92,
+22.56
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-46.38,
+24.36,
+123.35
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-65.99,
+14.87,
+163.18
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-68.3,
+14.87,
+156.54
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-101.5,
+15.64,
+-9.33
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-71.89,
+15.87,
+164.27
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-122.28,
+25.36,
+144.04
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-63.15,
+31.82,
+133.44
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-153.99,
+23.73,
+32.4
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-65.7,
+14.92,
+22.59
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-49.87,
+31.82,
+127.3
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-118.77,
+25.34,
+137.85
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-105.92,
+15.06,
+3.06
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-121.03,
+25.36,
+137.89
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-91.85,
+14.99,
+14.46
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-63.79,
+14.92,
+26.96
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-48.08,
+31.82,
+160.13
+]
+},
+{
+"cat": "supply",
+"name": "Supply crate",
+"p": [
+-63.3,
+31.82,
+149.27
+]
+},
+{
+"cat": "cash",
+"name": "Cash register",
+"p": [
+-172.97,
+17.81,
+27.45
+]
+},
+{
+"cat": "cash",
+"name": "Cash register",
+"p": [
+-17.74,
+25.18,
+70.0
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-158.86,
+22.78,
+-49.58
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-150.65,
+22.78,
+-80.16
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-45.87,
+22.79,
+246.41
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+15.66,
+23.87,
+-35.12
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-171.74,
+25.03,
+79.46
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-149.94,
+23.46,
+-77.34
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-160.62,
+23.53,
+-77.34
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+11.8,
+30.26,
+67.98
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-176.45,
+24.82,
+114.51
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+13.17,
+30.26,
+66.13
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-172.35,
+25.04,
+104.31
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-152.05,
+23.05,
+-83.55
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-154.63,
+22.73,
+-90.31
+]
+},
+{
+"cat": "med",
+"name": "Medcase / med bag",
+"p": [
+-154.95,
+23.54,
+-83.55
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-207.09,
+16.41,
+34.06
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-106.76,
+13.46,
+47.85
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-111.95,
+14.96,
+54.35
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-204.15,
+17.31,
+35.97
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+15.38,
+22.76,
+302.99
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+8.07,
+23.29,
+297.18
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-129.18,
+23.56,
+190.49
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+16.52,
+24.27,
+-39.33
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-117.46,
+23.56,
+192.06
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-122.84,
+23.56,
+197.15
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-22.23,
+23.95,
+315.21
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-128.78,
+23.56,
+182.5
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-108.62,
+24.99,
+153.21
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-160.83,
+22.89,
+-42.57
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-119.55,
+24.62,
+107.77
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-106.98,
+33.05,
+276.6
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-103.91,
+33.05,
+268.28
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-109.97,
+33.05,
+266.86
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-109.71,
+33.05,
+273.59
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-122.0,
+23.41,
+195.87
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+19.25,
+29.91,
+46.31
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-128.22,
+22.97,
+207.61
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-108.79,
+33.05,
+260.55
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-105.04,
+33.05,
+271.8
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-121.74,
+24.7,
+105.12
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-109.11,
+33.05,
+262.77
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-119.6,
+23.41,
+185.35
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+19.18,
+29.91,
+55.03
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-191.7,
+16.43,
+132.93
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-60.98,
+31.11,
+134.78
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-113.81,
+23.27,
+196.53
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-101.72,
+33.05,
+278.72
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-59.95,
+31.11,
+147.45
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-117.91,
+23.41,
+191.09
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-105.12,
+33.05,
+261.96
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-106.48,
+33.05,
+265.8
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-58.96,
+31.92,
+145.82
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+29.47,
+29.92,
+90.81
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-192.03,
+16.51,
+136.36
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+11.52,
+29.93,
+54.83
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-61.43,
+31.11,
+145.84
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-105.3,
+33.05,
+274.75
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-124.3,
+25.07,
+104.06
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-105.2,
+33.05,
+279.62
+]
+},
+{
+"cat": "pc",
+"name": "Computer (tech loot)",
+"p": [
+-106.24,
+33.05,
+282.32
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+45.04,
+24.3,
+44.01
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+25.46,
+24.31,
+-0.65
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-175.88,
+17.05,
+12.4
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+31.76,
+24.3,
+35.03
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+29.86,
+24.3,
+31.07
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+19.99,
+23.97,
+-26.72
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-191.04,
+16.77,
+100.78
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-183.47,
+17.28,
+-8.17
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+31.02,
+24.3,
+27.02
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-193.64,
+16.77,
+103.12
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+22.69,
+29.79,
+56.92
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-49.71,
+23.79,
+154.32
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-185.63,
+21.79,
+93.79
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-120.79,
+23.54,
+184.8
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-50.53,
+26.74,
+151.74
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-58.36,
+31.24,
+128.51
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-44.85,
+23.78,
+124.67
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+22.89,
+24.62,
+93.37
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-205.55,
+16.93,
+33.82
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-48.47,
+24.36,
+124.1
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-51.76,
+23.79,
+154.18
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-48.19,
+23.78,
+130.32
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-103.15,
+13.19,
+50.55
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-48.98,
+31.84,
+135.31
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-49.95,
+31.24,
+137.8
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-43.26,
+31.24,
+150.5
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-175.49,
+25.12,
+79.39
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-177.13,
+24.78,
+84.93
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-115.19,
+23.55,
+194.86
+]
+},
+{
+"cat": "weapon",
+"name": "Weapon crate",
+"p": [
+-48.04,
+23.79,
+154.16
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-102.67,
+13.3,
+48.14
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-106.15,
+12.83,
+45.53
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-125.75,
+22.94,
+66.26
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-40.35,
+23.53,
+125.36
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-48.41,
+23.53,
+125.11
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-172.28,
+24.9,
+82.82
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-114.27,
+14.87,
+51.47
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-173.05,
+24.92,
+83.49
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+5.43,
+22.9,
+332.26
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-39.29,
+23.9,
+336.2
+]
+},
+{
+"cat": "ammo",
+"name": "Ammo / grenade box",
+"p": [
+-157.83,
+17.68,
+60.28
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-123.49,
+23.15,
+63.92
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-120.19,
+23.46,
+60.75
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+6.65,
+23.42,
+326.22
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-186.45,
+16.85,
+130.91
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-176.63,
+25.08,
+112.94
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-121.12,
+23.62,
+186.06
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-109.14,
+29.91,
+161.82
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-121.58,
+23.62,
+195.28
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-118.43,
+23.62,
+190.53
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+11.76,
+23.2,
+333.6
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-124.2,
+29.37,
+163.53
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-106.38,
+24.94,
+81.61
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+15.03,
+24.31,
+-40.75
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-97.9,
+25.48,
+79.67
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-105.1,
+12.87,
+44.99
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-117.78,
+23.62,
+188.13
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-106.48,
+12.87,
+47.44
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-52.63,
+22.61,
+114.75
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+27.51,
+24.19,
+55.61
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+6.56,
+22.58,
+287.44
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-83.69,
+22.99,
+240.99
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-39.69,
+23.41,
+123.48
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+-33.23,
+23.8,
+37.24
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+50.29,
+24.2,
+44.5
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+14.64,
+23.83,
+-26.5
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-102.84,
+13.3,
+47.33
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-111.85,
+29.73,
+161.05
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-131.27,
+29.54,
+88.78
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+15.25,
+23.98,
+-38.66
+]
+},
+{
+"cat": "suitcase",
+"name": "Plastic suitcase",
+"p": [
+-102.43,
+24.51,
+144.32
+]
+},
+{
+"cat": "body",
+"name": "Dead body",
+"p": [
+59.38,
+24.42,
+26.49
+]
+}
+],
+"lootCats": [
+[
+"safe",
+"Safe"
+],
+[
+"pc",
+"Computer (tech loot)"
+],
+[
+"cash",
+"Cash register"
+],
+[
+"weapon",
+"Weapon crate"
+],
+[
+"gun",
+"Gun rack / gun safe spawn"
+],
+[
+"body",
+"Dead body"
+],
+[
+"jacket",
+"Jacket (keys)"
+],
+[
+"med",
+"Medcase / med bag"
+],
+[
+"ammo",
+"Ammo / grenade box"
+],
+[
+"cache",
+"Buried barrel / ground cache"
+],
+[
+"supply",
+"Supply crate"
+],
+[
+"bag",
+"Sport bag"
+],
+[
+"tool",
+"Toolbox"
+],
+[
+"file",
+"Filing box (documents)"
+],
+[
+"suitcase",
+"Plastic suitcase"
+]
+]
+}
