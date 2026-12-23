@@ -811,13 +811,13 @@ function n3astar(s,g,safe){const N=N3,n=N.n,NX=N.nx,G=new Float32Array(n).fill(I
   const push=(k,f)=>{if(hn>=hk.length){const a=new Int32Array(hk.length*2);a.set(hk);hk=a;const b=new Float32Array(hf.length*2);b.set(hf);hf=b;}
     let i=hn++;while(i>0){const p=(i-1)>>1;if(hf[p]<=f)break;hk[i]=hk[p];hf[i]=hf[p];i=p;}hk[i]=k;hf[i]=f;};
   const pop=()=>{const top=hk[0],lk=hk[--hn],lf=hf[hn];let i=0;for(;;){let c=2*i+1;if(c>=hn)break;if(c+1<hn&&hf[c+1]<hf[c])c++;if(hf[c]>=lf)break;hk[i]=hk[c];hf[i]=hf[c];i=c;}hk[i]=lk;hf[i]=lf;return top;};
-  const nbk=new Int32Array(8);G[s]=0;push(s,1.4*hcost(s));
+  const nbk=new Int32Array(8);G[s]=0;const HW=n<1.5e6?1:1.4;push(s,HW*hcost(s));
   while(hn){const k=pop();if(closed[k])continue;closed[k]=1;if(k===g)break;const c=N.ci[k],r=Math.floor(c/NX),cc=c%NX,h=N.hb[k];let m=0;
     for(let d=0;d<8;d++){const rr=r+DR[d],c2=cc+DC[d];nbk[d]=-1;if(rr<0||c2<0||rr>=N.nz||c2>=NX)continue;nbk[d]=nb(rr*NX+c2,h,k);if(nbk[d]>=0)m++;}
-    const wall=(8-m)*.25;   // keep a little off the walls
+    const wall=(8-m)*(safe?.25:.06);   // keep a little off the walls
     for(let d=0;d<8;d++){const q=nbk[d];if(q<0||closed[q])continue;if(d>=4&&(nbk[DR[d]<0?0:1]<0||nbk[DC[d]<0?2:3]<0))continue;   // no corner cutting
-      let v=1+wall+Math.abs(N.hb[q]-h)*.15;if(safe){const nk=navk(N.ci[q]);if(nk>=0&&nk<NW*NH)v+=r3safe(nk);}
-      const ng=G[k]+(d>=4?1.4142:1)*v;if(ng<G[q]){G[q]=ng;from[q]=k;push(q,ng+1.4*hcost(q));}}}
+      let v=1+wall+Math.abs(N.hb[q]-h)*.15;if(safe){const nk=navk(N.ci[q]);if(nk>=0&&nk<NW*NH)v+=r3safe(nk);if(N.off2)v+=N.off2[N.ci[q]];}
+      const ng=G[k]+(d>=4?1.4142:1)*v;if(ng<G[q]){G[q]=ng;from[q]=k;push(q,ng+HW*hcost(q));}}}
   let end=g,part=false;if(from[g]<0&&g!==s){let bd=Infinity;for(let k=0;k<n;k++)if(closed[k]){const h=hcost(k);if(h<bd){bd=h;end=k;}}if(end===s||bd*N.cell>60)return null;part=true;}   // the door itself cannot be reached on the grid: go as close as it can (rubble, holes, shut doors)
   const path=[];for(let k=end;k>=0;k=from[k]){path.push(k);if(k===s)break;}path.reverse();path.partial=part;return path;}
 // draw the floor-changing route: in a floor view the parts on higher floors are laid just under the cut (lighter), so the whole
@@ -844,7 +844,19 @@ async function route3d(ex){if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){i
   const fl=(window.__floorIdx|0)>0;if(!N.always&&!fl&&!window.__goalName&&Math.abs(n3y(s)-n3y(g))<2.5)return false;   // same level outside: the 2D planner knows more rules
   if(typeof HOTIN==='undefined'&&typeof hotField==='function')HOT=hotField([[me.x,me.z],[ex.p[0],ex.p[2]]]);
   routeGrp.clear();routes={};const res={};let flips=0;R3={};
-  for(const [key,safe] of [['safe',true],['fast',false]]){const p=n3astar(s,g,safe);if(!p){res[key]=null;continue;}
+  // boss and loot areas first, or the safer route has nothing to avoid (2026-12-23)
+  try{if(!DANGER)DANGER=dangerField();if(!LOOTD)LOOTD=lootField();}catch(e){}
+  const xz=k=>{const c=N.ci[k];return [(c%N.nx)*N.cell,Math.floor(c/N.nx)*N.cell];},plen=p=>{let L=0;for(let i=1;i<p.length;i++){const a=xz(p[i-1]),b=xz(p[i]);L+=Math.hypot(a[0]-b[0],a[1]-b[1]);}return L;};
+  const risk=p=>{let v=0;for(const k of p)v+=r3safe((Math.floor(N.ci[k]/N.nx)+N.r0)*NW+(N.ci[k]%N.nx)+N.c0)||0;return v;};
+  let pF=n3astar(s,g,false),pS=n3astar(s,g,true);if(pF&&pS&&plen(pS)<plen(pF))pF=pS;   // fastest is never the longer one
+  // where danger is everywhere (Labs) both came out as one line: the safer one then keeps off the obvious way that everybody runs,
+  // unless that means a big detour or more danger
+  if(pF&&pS&&pF.length>40){const f=pF.map(xz),near=(q,r)=>f.some(o=>Math.abs(o[0]-q[0])<r&&Math.abs(o[1]-q[1])<r);let same=0,cnt=0;for(let i=0;i<pS.length;i+=4){cnt++;if(near(xz(pS[i]),4))same++;}
+    if(same/cnt>.7){const A=f[0],B=f[f.length-1],off=new Float32Array(N.nx*N.nz),R=Math.round(7/N.cell);
+      for(let i=0;i<f.length;i+=2){const q=f[i];if(Math.hypot(q[0]-A[0],q[1]-A[1])<14||Math.hypot(q[0]-B[0],q[1]-B[1])<14)continue;const cc=Math.round(q[0]/N.cell),rr=Math.round(q[1]/N.cell);
+        for(let r=Math.max(0,rr-R);r<=Math.min(N.nz-1,rr+R);r++)for(let c=Math.max(0,cc-R);c<=Math.min(N.nx-1,cc+R);c++){const d=Math.hypot(r-rr,c-cc)/R;if(d<1){const k=r*N.nx+c,v=2.5*(1-d*.6);if(v>off[k])off[k]=v;}}}
+      N.off2=off;const p2=n3astar(s,g,true);N.off2=null;if(p2&&!p2.partial&&plen(p2)<Math.max(1.6*plen(pF),plen(pF)+30)&&risk(p2)<=1.35*risk(pS)+1)pS=p2;}}
+  for(const [key,safe] of [['safe',true],['fast',false]]){const p=safe?pS:pF;if(!p){res[key]=null;continue;}
     const pts=[];let len=0,prev=null,f=0;const ch=[];let lvl=r3level(n3y(p[0])),lvlY=n3y(p[0]),leave=0;
     for(let i=0;i<p.length;i++){const k=p[i],c=N.ci[k],x=N.x0+(c%N.nx+.5)*N.cell,z=N.z0+(Math.floor(c/N.nx)+.5)*N.cell,y=n3y(k);
       if(prev)len+=Math.hypot(x-prev.x,z-prev.z,y-prev.y);const L=r3level(y);if(L!==null&&L===lvl)leave=pts.length;else if(L!==null&&L!==lvl){f++;ch.push([leave,y>lvlY,L]);lvl=L;lvlY=y;leave=pts.length;}
