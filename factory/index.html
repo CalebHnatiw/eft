@@ -847,7 +847,7 @@ if(pois){const groups={};for(const e of pois.exfils)(groups[e.kind]=groups[e.kin
 const hint=t=>$('rHint').textContent=t;
 const startHint=()=>mode==='exfil'?'Mark where you are, then pick an exfil you have this raid.':'Mark where you are, then mark where you want to go.';
 function setGoal(x,z,y){y=y??heightAt(x,z);goal={x,z,y};goalMk.v.set(x,y+1.5,z);layerOn.goal=true;$('rGoal').textContent='Move my destination';return runRoutes();}
-function setMode(m){mode=m;$('rModeEx').classList.toggle('on',m==='exfil');$('rModeSpot').classList.toggle('on',m==='spot');$('rExfil').hidden=m!=='exfil';$('rGoal').hidden=m!=='spot';
+function setMode(m){mode=m;window.__rid=(window.__rid|0)+1;$('rModeEx').classList.toggle('on',m==='exfil');$('rModeSpot').classList.toggle('on',m==='spot');$('rExfil').hidden=m!=='exfil';$('rGoal').hidden=m!=='spot';
   layerOn.goal=m==='spot'&&!!goal;if(picking)stopPick();routeGrp.clear();routes={};$('rRes').hidden=true;
   if(me&&(m==='exfil'?exSel.value!=='':goal))runRoutes();else hint(me?(m==='exfil'?'Now pick the exfil you have.':'Now mark where you want to go.'):startHint());}
 $('rModeEx').onclick=()=>setMode('exfil');$('rModeSpot').onclick=()=>setMode('spot');
@@ -901,8 +901,8 @@ function n3astar(s,g,safe){const N=N3,n=N.n,NX=N.nx,G=new Float32Array(n).fill(I
     const wall=(8-m)*(safe?.25:.06);   // keep a little off the walls
     for(let d=0;d<8;d++){const q=nbk[d];if(q<0||closed[q])continue;if(d>=4&&(nbk[DR[d]<0?0:1]<0||nbk[DC[d]<0?2:3]<0))continue;   // no corner cutting
       let v=1+wall+Math.abs(N.hb[q]-h)*.15;if(safe){const nk=navk(N.ci[q]);if(nk>=0&&nk<NW*NH)v+=r3safe(nk);if(N.off2)v+=N.off2[N.ci[q]];}
-      const ng=G[k]+(d>=4?1.4142:1)*v;if(ng<G[q]){G[q]=ng;from[q]=k;push(q,ng+HW*hcost(q));}}}
-  let end=g,part=false;if(from[g]<0&&g!==s){let bd=Infinity;for(let k=0;k<n;k++)if(closed[k]){const h=hcost(k);if(h<bd){bd=h;end=k;}}if(end===s||bd*N.cell>60)return null;part=true;}   // the door itself cannot be reached on the grid: go as close as it can (rubble, holes, shut doors)
+      if(NAV&&NAV.cls[navk(N.ci[q])]===0)v+=8;const ng=G[k]+(d>=4?1.4142:1)*v;if(ng<G[q]){G[q]=ng;from[q]=k;push(q,ng+HW*hcost(q));}}}
+  let end=g,part=false;if(from[g]<0&&g!==s){let bd=Infinity;for(let k=0;k<n;k++)if(closed[k]){const h=hcost(k)+Math.abs(N.hb[k]-gy)*.2/N.cell;if(h<bd){bd=h;end=k;}}if(end===s||bd*N.cell>60)return null;part=true;}   // the door itself cannot be reached on the grid: go as close as it can (rubble, holes, shut doors)
   const path=[];for(let k=end;k>=0;k=from[k]){path.push(k);if(k===s)break;}path.reverse();path.partial=part;return path;}
 // draw the floor-changing route: in a floor view the parts on higher floors are laid just under the cut (lighter), so the whole
 // way stays visible; 'Stairs up / down' tags mark each change of level (Caleb, 2026-12-21)
@@ -917,18 +917,26 @@ function r3draw(){if(!R3)return;routeGrp.clear();routes={};for(const t of r3tags
     if(!above||!above.some(Boolean)){const m=ribbon(R.pts,col,w,lift);routeGrp.add(m);routes[key]=m;}
     else{const grp=new THREE.Group();let run=[],st=above[0];const flush=()=>{if(run.length>1){const m=st?ribbon(run.map(v=>new THREE.Vector3(v.x,cut-.6,v.z)),new THREE.Color(col).lerp(new THREE.Color(0xffffff),.3),w*.85,0):ribbon(run,col,w,lift);grp.add(m);}};
       for(let i=0;i<R.pts.length;i++){if(above[i]!==st){run.push(R.pts[i]);flush();run=[R.pts[i]];st=above[i];}else run.push(R.pts[i]);}flush();routeGrp.add(grp);routes[key]=grp;}
-    if(key==='fast')for(const [i,up,L] of R.ch){const v=R.pts[Math.min(i,R.pts.length-1)],to=L&&!L.startsWith('L')?L:'';
-      const d=document.createElement('div');d.className='m you';d.innerHTML=`<span class="ic">${up?'▲':'▼'}</span><span class="nm">${up?'Stairs up':'Stairs down'}${to?(typeof FLOORS!=='undefined'&&FLOORS.length>1?' · switch to ':' · to ')+to:''}</span>`;if(typeof FLOORS!=='undefined'&&FLOORS.length>1&&to){const fi=FLOORS.findIndex(f=>f.name===to);if(fi>=0){d.style.cursor='pointer';d.title='Click to switch to '+to;d.onclick=()=>window.__floor?.(fi);}}$('poi').appendChild(d);
+    if(key==='fast')for(const [i,up,L] of R.ch){const v=R.pts[Math.min(i,R.pts.length-1)],raw=!!L&&L[0]==='=',to=raw?L.slice(1):L||'';
+      const d=document.createElement('div');d.className='m you';d.innerHTML=`<span class="ic">${up?'▲':'▼'}</span><span class="nm">${up?'Stairs up':'Stairs down'}${to?(raw?' · ':typeof FLOORS!=='undefined'&&FLOORS.length>1?' · switch to ':' · to ')+to:''}</span>`;if(typeof FLOORS!=='undefined'&&FLOORS.length>1&&to){const fi=FLOORS.findIndex(f=>f.name===to);if(fi>=0){d.style.cursor='pointer';d.title='Click to switch to '+to;d.onclick=()=>window.__floor?.(fi);}}$('poi').appendChild(d);
       const t={d,layer:'r3tag',sub:'',v:new THREE.Vector3(v.x,(cut!=null&&v.y>cut-.2?cut-.6:v.y)+2,v.z)};mk.push(t);r3tags.push(t);}}
   showR();window.__wake?.(10);}
 window.__r3draw=r3draw;layerOn.r3tag=true;if(typeof FLOORS!=='undefined'&&FLOORS.length>1)setTimeout(()=>loadNav3(),12000);   // load the 3D route grid early so the first route is quick
 // a spot more than 6 m from anything the 2D grid can walk (an island, a shore behind water): the 3D grid knows the bridges (2026-12-23)
 const snapGap=(x,z)=>{const k=snap(x,z);return k<0?1e9:Math.hypot(NX0+(k%NW+.5)*NC-x,NZ0+(Math.floor(k/NW)+.5)*NC-z);};
-async function off2d(ex){try{await loadNav();}catch(e){return true;}return snapGap(me.x,me.z)>6||snapGap(ex.p[0],ex.p[2])>6;}
-async function route3d(ex){if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){if(mode==='exfil')return false;const _a=me.y??heightAt(me.x,me.z),_b=goal?.y??heightAt(goal.x,goal.z);if(!window.__goalName&&Math.abs(_a-_b)<2.5)return false;}const T0=performance.now();const N=await loadNav3();if(!N)return false;const T1=performance.now();
+async function off2d(ex){try{await loadNav();}catch(e){return true;}if(!me)return false;return snapGap(me.x,me.z)>6||snapGap(ex.p[0],ex.p[2])>6;}
+// remove the drawn route and its stairs tags
+function wipeRoute(){R3=null;for(const t of r3tags){t.d.remove();mk.splice(mk.indexOf(t),1);}r3tags.length=0;routeGrp.clear();routes={};$('rRes').hidden=true;window.__wake?.(5);}
+// say it when the line does not start or end at the markers. a, b: the line's ends [x, y or null, z]
+function gapNote(a,b,ex){const d=(p,x,z)=>Math.hypot(p[0]-x,p[2]-z),ds=d(a,me.x,me.z),dg=d(b,ex.p[0],ex.p[2]),gy=mode==='exfil'?ex.p[1]:goal?.y,up=b[1]!=null&&gy!=null?b[1]-gy:0;let t='';
+  if(ds>6)t+=`Your marker is in water, in a wall or off the map, so the route starts at the closest spot you can walk, ${Math.round(ds)} m away. `;
+  if(dg>6||Math.abs(up)>3)t+=`The route stops ${dg>6?Math.round(dg)+' m':''}${dg>6&&Math.abs(up)>3?' and ':''}${Math.abs(up)>3?Math.round(Math.abs(up))+' m '+(up>0?'above':'below'):''} ${dg>6&&Math.abs(up)<=3?'short of ':''}the marker: the map cannot walk the rest (water, a wall or a shut door). `;return t;}
+async function route3d(ex){const rid=window.__rid,old=()=>rid!==window.__rid||!me||(mode==='spot'&&!goal);if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)&&!window.__need3d&&!(await off2d(ex))){if(old())return true;if(mode==='exfil')return false;const _a=me.y??heightAt(me.x,me.z),_b=goal?.y??heightAt(goal.x,goal.z);if(!window.__goalName&&Math.abs(_a-_b)<2.5)return false;}const T0=performance.now();const N=await loadNav3();if(old())return true;if(!N)return false;const T1=performance.now();
   const my=me.y??heightAt(me.x,me.z),gy=mode==='exfil'?ex.p[1]:(goal.y??heightAt(goal.x,goal.z));
-  const s=n3snap(me.x,my,me.z),g=n3snap(ex.p[0],gy,ex.p[2]);if(s<0||g<0){if(!N.always&&!window.__goalName)return false;hint(s<0?'Your marker is not on a floor you can walk. Move it onto a floor.':'Your destination is not on a floor you can walk. Move it onto a floor.');$('rRes').hidden=true;return true;}
+  const sn=(x,y,z)=>{const k=n3snap(x,y,z);return k>=0?k:n3snap(x,y,z,100);},s=sn(me.x,my,me.z),g=sn(ex.p[0],gy,ex.p[2]);if(s<0||g<0){if(!N.always&&!window.__goalName)return false;hint(s<0?'There is nothing to walk on near your marker (water, a wall or off the map). Move it onto open ground or a floor.':'There is nothing to walk on near your destination (water, a wall or off the map). Move it onto open ground or a floor.');$('rRes').hidden=true;return true;}
   const fl=(window.__floorIdx|0)>0;if(!N.always&&!fl&&!window.__goalName&&!window.__need3d&&Math.abs(n3y(s)-n3y(g))<2.5&&!(await off2d(ex)))return false;   // same level outside: the 2D planner knows more rules
+  if(!N.always&&!NAV)try{await loadNav();}catch(e){}
+  if(old())return true;
   if(typeof HOTIN==='undefined'&&typeof hotField==='function')HOT=hotField([[me.x,me.z],[ex.p[0],ex.p[2]]]);
   routeGrp.clear();routes={};const res={};let flips=0;R3={};
   // boss and loot areas first, or the safer route has nothing to avoid (2026-12-23)
@@ -944,30 +952,45 @@ async function route3d(ex){if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){i
         for(let r=Math.max(0,rr-R);r<=Math.min(N.nz-1,rr+R);r++)for(let c=Math.max(0,cc-R);c<=Math.min(N.nx-1,cc+R);c++){const d=Math.hypot(r-rr,c-cc)/R;if(d<1){const k=r*N.nx+c,v=2.5*(1-d*.6);if(v>off[k])off[k]=v;}}}
       N.off2=off;const p2=n3astar(s,g,true);N.off2=null;if(p2&&!p2.partial&&plen(p2)<Math.max(1.6*plen(pF),plen(pF)+30)&&risk(p2)<=1.35*risk(pS)+1)pS=p2;}}
   for(const [key,safe] of [['safe',true],['fast',false]]){const p=safe?pS:pF;if(!p){res[key]=null;continue;}
-    const pts=[];let len=0,prev=null,f=0;const ch=[];let lvl=r3level(n3y(p[0])),lvlY=n3y(p[0]),leave=0;
+    const pts=[],at=[];let len=0,prev=null,f=0;const ch=[];let lvl=r3level(n3y(p[0])),lvlY=n3y(p[0]),leave=0;
     for(let i=0;i<p.length;i++){const k=p[i],c=N.ci[k],x=N.x0+(c%N.nx+.5)*N.cell,z=N.z0+(Math.floor(c/N.nx)+.5)*N.cell,y=n3y(k);
       if(prev)len+=Math.hypot(x-prev.x,z-prev.z,y-prev.y);const L=r3level(y);if(L!==null&&L===lvl)leave=pts.length;else if(L!==null&&L!==lvl){f++;ch.push([leave,y>lvlY,L]);lvl=L;lvlY=y;leave=pts.length;}
-      const v=new THREE.Vector3(x,y+.1,z);if(i%3===0||i===p.length-1||(prev&&Math.abs(y-prev.y)>.05))pts.push(v);prev=v;}
+      const v=new THREE.Vector3(x,y+.1,z);if(i%3===0||i===p.length-1||(prev&&Math.abs(y-prev.y)>.05))pts.push(v);at.push(pts.length-1);prev=v;}
     if(key==='fast')flips=f;(window.__lastRoute=window.__lastRoute||{})[key]=pts.map(v=>[+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1)]);
-    if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){ch.length=0;ch.push(...r3plateaus(pts));}
+    ch.length=0;ch.push(...r3stairs(p,at));f=ch.length;if(key==='fast')flips=f;
     R3[key]={pts,ch,part:!!p.partial};res[key]=len;}
   r3draw();const PART=!!(R3.fast&&R3.fast.part);
   if(!res.fast){hint('No walkable route found between those spots. Try moving either marker onto a floor.');$('rRes').hidden=true;return true;}
   $('rFastD').textContent=Math.round(res.fast)+' m';$('rSafeD').textContent=res.safe?Math.round(res.safe)+' m':'–';$('rRes').hidden=false;showR();
-  const dy=n3y(g)-n3y(s);hint((PART?'The map data cannot walk the last few metres to the door from this side (rubble, a hole in a wall or a door it treats as shut), so the line stops as close as it gets; walk the rest to the marked door. ':'')+`To ${ex.name}. This route goes through the building in 3D: it walks floors, stairs, escalators and ramps (no elevators), steps of 0.6 m at most, never goes through water, and keeps off the walls.`+
-    (Math.abs(dy)>2.5?` It goes ${dy>0?'up':'down'} about ${Math.round(Math.abs(dy))} m${flips>1?`, changing level ${flips} times`:''}. The faint part of the line shows where it runs on another floor.`:'')+' The safer one keeps away from hot zones, bosses and big loot.');
+  const dy=n3y(g)-n3y(s);const _p=R3.fast.pts,_q=_p[_p.length-1];hint(gapNote([_p[0].x,_p[0].y,_p[0].z],[_q.x,_q.y,_q.z],ex)+(PART&&Math.hypot(_q.x-ex.p[0],_q.z-ex.p[2])<=6&&Math.abs(_q.y-gy)<=3?'The map cannot walk the last few metres (rubble, a hole in a wall or a shut door), so the line stops as close as it gets. ':'')+`To ${ex.name}. ${flips?'This route uses stairs: it walks floors, stairs, escalators and ramps (no elevators)':'This route follows the ground in 3D'}, steps of 0.6 m at most, never goes through water, and keeps off the walls.`+
+    (Math.abs(dy)>2.5?` It goes ${dy>0?'up':'down'} about ${Math.round(Math.abs(dy))} m${flips>1?`, on ${flips} flights of stairs`:''}.${flips?' The faint part of the line shows where it runs on another floor.':''}`:'')+' The safer one keeps away from hot zones, bosses and big loot.');
   window.__routeMs=performance.now()-T1;window.__route3d={s,g,len:res.fast,flips,ms:Math.round(performance.now()-T1),loadMs:Math.round(T1-T0)};return true;}
 window.__r3=async(a,b)=>{setMode('spot');me={x:a[0],y:a[1],z:a[2]};{const m=mk.find(q=>q.layer==='you');m.v.set(a[0],a[1]+1.5,a[2]);layerOn.you=true;}await setGoal(b[0],b[2],b[1]);return window.__route3d;};window.__n3=async(x,y,z)=>{const N=await loadNav3();return N?{n:N.n,nx:N.nx,k:n3snap(x,y,z),y:n3snap(x,y,z)>=0?n3y(n3snap(x,y,z)):null}:N;};window.__rg=()=>{const o=[];routeGrp.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;o.push([m.visible,m.parent.visible,+b.min.y.toFixed(1),+b.max.y.toFixed(1),m.geometry.index.count])}});return {vis:routeGrp.visible,inScene:routeGrp.parent===scene,cut:window.__floorCut,o};};   // test hooks
 
 // ---------- keyroute: key room routes, floor tags, bright stairs (Caleb, 2026-12-22; tools/web/keyroute_patch.py) ----------
-// flat stretches (8 points within 0.35 m): a new one 2 m above or below the last starts a new level; the tag sits where the old
-// level ends (the foot or the top of the stairs). The floor number counts from the ground under that spot, 3.1 m per floor.
-function r3plateaus(pts){const out=[];let runStart=0,runY=pts[0]?.y??0,lastY=null,lastEnd=0,firstY=null;
-  const flush=(a,b)=>{if(b-a<6)return;const yy=pts.slice(a,b).reduce((s,v)=>s+v.y,0)/(b-a);
-    if(lastY!=null&&Math.abs(yy-lastY)>2){const g=firstY,n=Math.round((yy-g)/3.1);   // floors counted from where the route starts (the ground you stand on)
-      out.push([lastEnd,yy>lastY,n<0?(n===-1?'basement':`${-n} floors below ground`):n===0?'ground floor':`floor ${n+1}`]);}
-    if(firstY==null)firstY=yy;lastY=yy;lastEnd=b-1;};
-  for(let i=1;i<=pts.length;i++){if(i===pts.length||Math.abs(pts[i].y-runY)>.35){flush(runStart,i);runStart=i;runY=pts[i]?.y;}}return out;}
+// real stairs on a route: cells of stairs.json (the amber ones), joined over landings up to 4 m; 1.5 m of climb or more gets a tag
+let R3ST=null;
+function r3stairs(p,at){const S=STAIRS;if(!S||!S.flights||p.length<2)return [];const N=N3,out=[],FL=typeof FLOORS!=='undefined'&&FLOORS.length>1;
+  if(!R3ST){R3ST=new Map();for(const f of S.flights)for(let k=0;k<f.c.length;k+=3){const c=f.c[k+1]*N.nx+f.c[k],a=R3ST.get(c);if(a)a.push(f.c[k+2]/10);else R3ST.set(c,[f.c[k+2]/10]);}}
+  const on=k=>{const c=N.ci[k],y=n3y(k);for(const d of [0,1,-1,N.nx,-N.nx]){const a=R3ST.get(c+d);if(a&&a.some(h=>Math.abs(h-y)<.6))return true;}return false;};
+  const flag=Array.from(p,on),runs=[];for(let i=0;i<p.length;i++)if(flag[i]){const r=runs[runs.length-1];if(r&&i-r[1]<=8)r[1]=i;else runs.push([i,i]);}
+  const pos=k=>{const c=N.ci[k];return [N.x0+(c%N.nx+.5)*N.cell,N.z0+(Math.floor(c/N.nx)+.5)*N.cell];};
+  const name=k=>{if(!FL)return '';const y=n3y(k),[x,z]=pos(k),n=r3level(y);if(!n)return '';const f=FLOORS.find(f=>f.name===n),A=f&&f.area;return !f||(A&&!(x>=A[0]&&x<=A[2]&&z>=A[1]&&z<=A[3]))?'':n;};
+  const ter=typeof GJ==='undefined';let foot=null,last=-1e9;
+  for(const [a0,b0] of runs){const a=Math.max(0,a0-1),b=Math.min(p.length-1,b0+1);
+    // turns: a staircase that goes up and then down again counts as two
+    const parts=[];let s=a,ext=a,dir=0;for(let i=a;i<=b;i++){const y=n3y(p[i]);if(!dir){if(Math.abs(y-n3y(p[s]))>1)dir=y>n3y(p[s])?1:-1;ext=i;}
+      else if((y-n3y(p[ext]))*dir>=0)ext=i;else if((n3y(p[ext])-y)*dir>1.5){parts.push([s,ext]);s=ext;ext=i;dir=-dir;}}parts.push([s,ext]);
+    for(const [u,v] of parts){const ya=n3y(p[u]),yb=n3y(p[v]),dy=yb-ya,up=dy>0;if(Math.abs(dy)<1.5)continue;
+      if(FL){let from=name(p[u]),li=u,n=0;for(let i=u;i<=Math.min(p.length-1,v+6);i++){const l=name(p[i]);if(!l)continue;if(l===from){li=i;continue;}if(from||i>u){let q=Math.max(u,Math.min(li,v));while(q<v&&!flag[q])q++;out.push([at[q],up,l]);n++;}from=l;li=i;}
+        if(!n)out.push([at[u],up,'']);}
+      else{const fl=Math.max(1,Math.round(Math.abs(dy)/3.1));let L;const rel=`=${fl} floor${fl>1?'s':''} ${up?'up':'down'}`,nm=n=>n<-1?rel:n===-1?'basement':n===0?'ground floor':`floor ${n+1}`;
+        if(ter){const [x,z]=pos(p[up?u:v]);L=nm(Math.round((yb-heightAt(x,z)-.3)/3.1));if(Math.min(ya,yb)<heightAt(x,z)-5)L=rel;   // a tunnel under a hill: the ground above says nothing
+          }
+        else{if(foot===null||u-last>120)foot=up?ya:null;L=foot===null?rel:nm(Math.round((yb-foot)/3.1));last=v;}
+        out.push([at[u],up,L]);}}}
+  return out;}
+window.__tags=()=>r3tags.map(t=>[t.d.textContent,+t.v.x.toFixed(1),+(t.v.y-2).toFixed(1),+t.v.z.toFixed(1)]);   // test hook
 // show the 3D route through roofs and walls more strongly
 {const _d=r3draw;r3draw=function(){window.__stairsApply?.();_d();routeGrp.traverse(m=>{if(m.isMesh&&m.material.transparent&&!m.material.depthTest)m.material.opacity=.6;});};window.__r3draw=r3draw;}
 // key rooms
@@ -1021,18 +1044,18 @@ if(STAIRS&&STAIRS.flights.length){const n=STAIRS.flights.reduce((s,f)=>s+f.c.len
   $('layers').appendChild(b);window.__stairs=()=>({flights:STAIRS.flights.length,cells:n,icons:grp.length});}
 async function runRoutes(){if(!me){hint('Now mark where you are on the map.');return;}
   if(mode==='exfil'&&exSel.value===''){hint('Now pick the exfil you have.');return;}if(mode==='spot'&&!goal){hint('Now mark where you want to go.');return;}
-  const ex=mode==='exfil'?pois.exfils[+exSel.value]:{name:window.__goalName||'your marked spot',p:[goal.x,0,goal.z]};hint('Finding routes…');window.__lastRoute={};const T0=performance.now();await new Promise(r=>setTimeout(r,30));
-  if(await route3d(ex))return;   // floors first: Labs has no 2D route data
-  try{await loadNav();}catch(e){hint('Route data is missing.');return;}if(!DANGER)DANGER=dangerField();if(!LOOTD)LOOTD=lootField();
+  const rid=window.__rid=(window.__rid|0)+1,old=()=>rid!==window.__rid||!me||(mode==='spot'&&!goal);wipeRoute();const ex=mode==='exfil'?pois.exfils[+exSel.value]:{name:window.__goalName||'your marked spot',p:[goal.x,0,goal.z]};hint('Finding routes…');window.__lastRoute={};const T0=performance.now();await new Promise(r=>setTimeout(r,30));if(old())return;
+  if(await route3d(ex)||old())return;   // floors first: Labs has no 2D route data
+  try{await loadNav();}catch(e){hint('Route data is missing.');return;}if(old())return;if(!DANGER)DANGER=dangerField();if(!LOOTD)LOOTD=lootField();
   const s=snap(me.x,me.z),g=snap(ex.p[0],ex.p[2]);window.__routeDbg={me:[me.x,me.z],ex:ex.p,s,g,sc:NAV.cls[s],gc:NAV.cls[g]};if(s<0||g<0){hint(g<0&&s>=0&&mode==='spot'?'Your destination is outside the playable area. Move it onto open ground.':'That spot is outside the playable area.');return;}
   R3=null;for(const t of r3tags){t.d.remove();mk.splice(mk.indexOf(t),1);}r3tags.length=0;
   routeGrp.clear();routes={};const res={};
-  for(const [key,safe,col,w] of [['safe',true,0x38d39f,1.3],['fast',false,0xff3b30,1.0]]){const p=astar(s,g,safe);if(!p){res[key]=null;continue;}
-    const {pts,len}=toPts(smooth(p));(window.__lastRoute=window.__lastRoute||{})[key]=pts.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]);const m=ribbon(pts,col,w,safe?0.35:0.5);routeGrp.add(m);routes[key]=m;res[key]=len;}
+  let sv=null;for(const [key,safe,col,w] of [['safe',true,0x38d39f,1.3],['fast',false,0xff3b30,1.0]]){const p=astar(s,g,safe);if(!p){res[key]=null;continue;}
+    let {pts,len}=toPts(smooth(p));if(safe)sv={pts,len};else if(sv&&sv.len<len){pts=sv.pts;len=sv.len;}/* fastest is never the longer one */(window.__lastRoute=window.__lastRoute||{})[key]=pts.map(v=>[+v.x.toFixed(1),+v.z.toFixed(1)]);const m=ribbon(pts,col,w,safe?0.35:0.5);routeGrp.add(m);routes[key]=m;res[key]=len;}
   if(!res.fast&&!window.__need3d){window.__need3d=true;let ok=false;try{ok=await route3d(ex);}finally{window.__need3d=false;}if(ok)return;}   // the 2D grid found no way: try bridges, floors and stairs
   if(!res.fast){hint(mode==='spot'?'No walkable route found between those spots. Try moving either marker onto open ground.':'No walkable route found from that spot. Try marking a spot on open ground.');$('rRes').hidden=true;return;}
   $('rFastD').textContent=Math.round(res.fast)+' m';$('rSafeD').textContent=res.safe?Math.round(res.safe)+' m':'–';$('rRes').hidden=false;showR();
-  window.__routeMs=performance.now()-T0;hint(`To ${ex.name}. Routes stay inside the map outline, avoid walls, never go through water, and only vault where the climb is 0.4 m or less, counting ramps and objects right against a wall, never over barbed wire or invisible walls. Gaps 0.9 m or taller under a wall are crossed crouching. The safer one keeps to the outer streets of the map, away from the middle, boss areas and valuable loot. The safer one stays out of your hot zones unless there is no other way. The fastest one ignores them.`);}
+  const _c=k=>[NX0+(k%NW+.5)*NC,null,NZ0+(Math.floor(k/NW)+.5)*NC];window.__routeMs=performance.now()-T0;hint(gapNote(_c(s),_c(g),ex)+`To ${ex.name}. Routes stay inside the map outline, avoid walls, never go through water, and only vault where the climb is 0.4 m or less, counting ramps and objects right against a wall, never over barbed wire or invisible walls. Gaps 0.9 m or taller under a wall are crossed crouching. The safer one keeps to the outer streets of the map, away from the middle, boss areas and valuable loot. The safer one stays out of your hot zones unless there is no other way. The fastest one ignores them.`);}
 
 // ---------- compass: N E S W around the map and a corner compass (Caleb, 2026-12-21) ----------
 {const NV=new THREE.Vector2(-1,0),EV=new THREE.Vector2(0,-1);
