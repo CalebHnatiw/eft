@@ -188,6 +188,7 @@ canvas{height:100vh;height:100dvh;touch-action:none}
     <button id="rMark" style="width:100%;margin-top:4px" title="Click a spot on the map. In walk mode it uses where you stand">Mark where I am</button>
     <select id="rExfil" aria-label="Your exfil"><option value="">Choose your exfil…</option></select>
     <button id="rGoal" style="width:100%;margin-top:4px" hidden title="Click the spot on the map you want to get to">Mark where I want to go</button>
+    <div id="rKeyBox" style="margin-top:6px"><input id="rKey" list="rKeyList" autocomplete="off" placeholder="Go to a key room: type a key or room" style="width:100%;box-sizing:border-box;font:inherit;font-weight:600;color:var(--ink);background:#1a1c1f;border:1px solid var(--line);padding:6px 8px;min-height:34px" aria-label="Go to a key room"><datalist id="rKeyList"></datalist><div id="rKeyMore" class="t" style="font-size:12px;margin-top:3px"></div></div>
     <div class="hint" id="rHint">Mark where you are, then pick an exfil you have this raid.</div>
     <div class="res" id="rRes" hidden>
       <button id="rFast" class="on"><span><span class="key" style="background:#ff3b30"></span> Fastest</span><span id="rFastD"></span></button>
@@ -619,7 +620,7 @@ function drawPois(){if(!pois)return;const cp=camera.position;for(const m of mk){
   if(vis&&walking&&cp.distanceTo(m.v)>(m.layer==='loot'?120:400))vis=false;
   if(vis&&!walking&&m.layer==='loot'&&cp.distanceTo(m.v)>(m.sub.startsWith('l_')?320:700))vis=false;   // loot icons appear as you zoom in
   if(vis&&window.__floorCut!=null&&(!window.__floorArea||(m.v.x>window.__floorArea[0]&&m.v.x<window.__floorArea[2]&&m.v.z>window.__floorArea[1]&&m.v.z<window.__floorArea[3]))&&(m.v.y>window.__floorCut+1.5||m.v.y<window.__floorLow-.5)&&m.layer!=='you'&&m.layer!=='goal'&&m.layer!=='note')vis=false;   // floors: markers of other floors
-  if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
+  if(vis&&m.far&&cp.distanceTo(m.v)>m.far)vis=false;if(vis){pq.copy(m.v).project(camera);vis=pq.z<1&&Math.abs(pq.x)<1.05&&Math.abs(pq.y)<1.05;}
   if(m.shown!==vis){m.d.style.display=vis?'':'none';m.shown=vis;}if(vis){if(!m.tf){m.tf=1;m.d.style.left='0';m.d.style.top='0';}m.d.style.transform='translate3d('+((pq.x+1)/2*innerWidth).toFixed(1)+'px,'+((1-pq.y)/2*innerHeight).toFixed(1)+'px,0) translate(-50%,-50%)';}}}
 window.__layers=(b,e,l,sn,pm,sc)=>{for(const [id,on,k] of [['lBoss',b,'boss'],['lExfil',e,'exfil'],['lLoot',l,'loot'],['lSnipe',sn,'snipe'],['lPmc',pm,'pmc'],['lScav',sc,'scav']])if(!!layerOn[k]!==!!on)$(id).click();};
 
@@ -772,7 +773,8 @@ function astar(s,g,safe){const N=NW*NH,G=new Float32Array(N).fill(Infinity),from
     for(let d=0;d<8;d++){const rr=r+DR[d],cc=c+DC[d];if(rr<0||cc<0||rr>=NH||cc>=NW)continue;const n=rr*NW+cc;if(closed[n]||!canEnter(n,d)||!canLeave(k,d))continue;
       if(d>=4&&(!passable(r*NW+cc)||!passable(rr*NW+c)))continue;   // no squeezing diagonally past a corner
       const ng=G[k]+(d>=4?1.4142:1)*cost(n);if(ng<G[n]){G[n]=ng;from[n]=k;push(n,ng+h(n));}}}
-  if(from[g]<0&&g!==s)return null;const path=[];for(let k=g;k>=0;k=from[k]){path.push(k);if(k===s)break;}return path.reverse();}
+  let end=g,part=false;if(from[g]<0&&g!==s){let bd=Infinity;for(let k=0;k<n;k++)if(closed[k]){const h=hcost(k);if(h<bd){bd=h;end=k;}}if(end===s||bd*N.cell>60)return null;part=true;}   // the door itself cannot be reached on the grid: go as close as it can (rubble, holes, shut doors)
+  const path=[];for(let k=end;k>=0;k=from[k]){path.push(k);if(k===s)break;}path.reverse();path.partial=part;return path;}
 // straighten the grid staircase: skip points while the straight line stays on plain walkable cells
 function smooth(path){if(path.length<3)return path;const out=[path[0]];let i=0;
   const clearLine=(a,b)=>{let r0=Math.floor(a/NW),c0=a%NW;const r1=Math.floor(b/NW),c1=b%NW,dr=Math.abs(r1-r0),dc=Math.abs(c1-c0),sr=r0<r1?1:-1,sc=c0<c1?1:-1;let e=dc-dr;
@@ -814,7 +816,7 @@ function stopPick(){picking=false;document.body.classList.remove('picking');$('r
 function startPick(w){const was=picking===w;stopPick();if(was){hint(startHint());return;}picking=w;document.body.classList.add('picking');$(w==='me'?'rMark':'rGoal').classList.add('on');
   hint(w==='me'?'Click the spot on the map where you are.':'Click the spot on the map where you want to go.');}
 $('rMark').onclick=()=>{if(walking){setMe(camera.position.x,camera.position.z,camera.position.y-1.6);return;}startPick('me');};
-$('rGoal').onclick=()=>{if(walking){setGoal(camera.position.x,camera.position.z,camera.position.y-1.6);return;}startPick('goal');};
+$('rGoal').onclick=()=>{window.__goalName=null;window.__keyGoal?.(null);if(walking){setGoal(camera.position.x,camera.position.z,camera.position.y-1.6);return;}startPick('goal');};
 const pickRay=new THREE.Raycaster(),ndc=new THREE.Vector2();let downAt=null;
 canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
 canvas.addEventListener('pointerup',e=>{if(!picking||walking||!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
@@ -834,17 +836,18 @@ function loadNav3(){return N3P??=loadNav3_();}   // one load, shared by every ca
 async function loadNav3_(){N3=false;try{const j=await fetch('nav3d.json').then(r=>r.ok?r.json():null);if(!j)return N3;
   const raw=await fetch('nav3d.bin').then(r=>r.arrayBuffer());const b=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const C=j.nx*j.nz,off=new Int32Array(C+1);for(let i=0;i<C;i++)off[i+1]=off[i]+b[i];
-  const hb=new Uint16Array(b.buffer.slice(C,C+2*j.n)),ci=new Int32Array(j.n),main=new Uint8Array(j.n);for(let k=0;k<j.n;k++){main[k]=hb[k]>>15;hb[k]&=0x7fff;}for(let c=0;c<C;c++)for(let k=off[c];k<off[c+1];k++)ci[k]=c;
-  N3={...j,off,hb,ci,main};}catch(e){console.warn('nav3d',e);N3=false;}return N3;}
+  const hb=new Uint16Array(b.buffer.slice(C,C+2*j.n)),ci=new Int32Array(j.n),main=new Uint8Array(j.n),st=new Uint8Array(j.n);for(let k=0;k<j.n;k++){main[k]=hb[k]>>15;st[k]=(hb[k]>>14)&1;hb[k]&=0x3fff;}for(let c=0;c<C;c++)for(let k=off[c];k<off[c+1];k++)ci[k]=c;
+  N3={...j,off,hb,ci,main,st};}catch(e){console.warn('nav3d',e);N3=false;}return N3;}
 // height for a clicked spot: inside a floor view the marker goes on that floor, not on the ground under the building
 function pickY(p){const f=window.__floorObj;if(f&&f.markY!=null){const N=N3;if(N){const k=n3snap(p.x,f.markY,p.z,8);if(k>=0)return n3y(k);}return f.markY;}return p.y;}
 const n3y=k=>N3.ylo+(N3.hb[k]+.5)*N3.bin;
 function n3snap(x,y,z,R=24){const N=N3;const c0=Math.floor((x-N.x0)/N.cell),r0=Math.floor((z-N.z0)/N.cell);let best=-1,bd=1e9;
   for(let r=Math.max(0,r0-R);r<=Math.min(N.nz-1,r0+R);r++)for(let c=Math.max(0,c0-R);c<=Math.min(N.nx-1,c0+R);c++){const ci=r*N.nx+c;
     for(let k=N.off[ci];k<N.off[ci+1];k++){const d=Math.hypot(c-c0,r-r0)*N.cell+4*Math.abs(n3y(k)-y)+(N.main[k]?0:6);if(d<bd){bd=d;best=k;}}}return bd<R*N.cell+8?best:-1;}
+const r3safe=nk=>{let v=0;if(typeof HOTIN!=='undefined')v+=(HOTIN[nk]?250:0)+12*HOTR[nk]*HOTR[nk];else if(typeof HOT!=='undefined'&&HOT)v+=HOT[nk];if(typeof DANGER!=='undefined'&&DANGER)v+=DANGER[nk];if(typeof LOOTD!=='undefined'&&LOOTD)v+=LOOTD[nk];return v;};   // hot zones, bosses, loot: works with both planner versions
 function n3astar(s,g,safe){const N=N3,n=N.n,NX=N.nx,G=new Float32Array(n).fill(Infinity),from=new Int32Array(n).fill(-1),closed=new Uint8Array(n);
   const gc=N.ci[g],gr=Math.floor(gc/NX),gcc=gc%NX,gy=N.hb[g];const DR=[-1,1,0,0,-1,-1,1,1],DC=[0,0,-1,1,-1,1,-1,1];
-  const nb=(ci,h)=>{let best=-1,bd=5;for(let k=N.off[ci];k<N.off[ci+1];k++){const d=Math.abs(N.hb[k]-h);if(d<bd){bd=d;best=k;}}return best;};   // step 0.4 m at most
+  const nb=(ci,h,from)=>{let best=-1,bd=99;const sf=N.st[from];for(let k=N.off[ci];k<N.off[ci+1];k++){const d=Math.abs(N.hb[k]-h);if(d<bd&&d<(sf&&N.st[k]?11:7)){bd=d;best=k;}}return best;};   // step 0.6 m at most (steep dorm stairs rise 0.5 m per 0.5 m cell)
   const hcost=k=>{const c=N.ci[k];return Math.hypot(Math.floor(c/NX)-gr,c%NX-gcc)+Math.abs(N.hb[k]-gy)*.1/N.cell;};
   const navk=c=>(Math.floor(c/NX)+N.r0)*NW+(c%NX)+N.c0;
   let hk=new Int32Array(1<<18),hf=new Float32Array(1<<18),hn=0;
@@ -853,12 +856,13 @@ function n3astar(s,g,safe){const N=N3,n=N.n,NX=N.nx,G=new Float32Array(n).fill(I
   const pop=()=>{const top=hk[0],lk=hk[--hn],lf=hf[hn];let i=0;for(;;){let c=2*i+1;if(c>=hn)break;if(c+1<hn&&hf[c+1]<hf[c])c++;if(hf[c]>=lf)break;hk[i]=hk[c];hf[i]=hf[c];i=c;}hk[i]=lk;hf[i]=lf;return top;};
   const nbk=new Int32Array(8);G[s]=0;push(s,1.4*hcost(s));
   while(hn){const k=pop();if(closed[k])continue;closed[k]=1;if(k===g)break;const c=N.ci[k],r=Math.floor(c/NX),cc=c%NX,h=N.hb[k];let m=0;
-    for(let d=0;d<8;d++){const rr=r+DR[d],c2=cc+DC[d];nbk[d]=-1;if(rr<0||c2<0||rr>=N.nz||c2>=NX)continue;nbk[d]=nb(rr*NX+c2,h);if(nbk[d]>=0)m++;}
+    for(let d=0;d<8;d++){const rr=r+DR[d],c2=cc+DC[d];nbk[d]=-1;if(rr<0||c2<0||rr>=N.nz||c2>=NX)continue;nbk[d]=nb(rr*NX+c2,h,k);if(nbk[d]>=0)m++;}
     const wall=(8-m)*.25;   // keep a little off the walls
     for(let d=0;d<8;d++){const q=nbk[d];if(q<0||closed[q])continue;if(d>=4&&(nbk[DR[d]<0?0:1]<0||nbk[DC[d]<0?2:3]<0))continue;   // no corner cutting
-      let v=1+wall+Math.abs(N.hb[q]-h)*.15;if(safe){const nk=navk(N.ci[q]);if(nk>=0&&nk<NW*NH)v+=(HOTIN[nk]?250:0)+12*HOTR[nk]*HOTR[nk]+(DANGER?DANGER[nk]:0)+(LOOTD?LOOTD[nk]:0);}
+      let v=1+wall+Math.abs(N.hb[q]-h)*.15;if(safe){const nk=navk(N.ci[q]);if(nk>=0&&nk<NW*NH)v+=r3safe(nk);}
       const ng=G[k]+(d>=4?1.4142:1)*v;if(ng<G[q]){G[q]=ng;from[q]=k;push(q,ng+1.4*hcost(q));}}}
-  if(from[g]<0&&g!==s)return null;const path=[];for(let k=g;k>=0;k=from[k]){path.push(k);if(k===s)break;}return path.reverse();}
+  let end=g,part=false;if(from[g]<0&&g!==s){let bd=Infinity;for(let k=0;k<n;k++)if(closed[k]){const h=hcost(k);if(h<bd){bd=h;end=k;}}if(end===s||bd*N.cell>60)return null;part=true;}   // the door itself cannot be reached on the grid: go as close as it can (rubble, holes, shut doors)
+  const path=[];for(let k=end;k>=0;k=from[k]){path.push(k);if(k===s)break;}path.reverse();path.partial=part;return path;}
 // draw the floor-changing route: in a floor view the parts on higher floors are laid just under the cut (lighter), so the whole
 // way stays visible; 'Stairs up / down' tags mark each change of level (Caleb, 2026-12-21)
 let R3=null;const r3tags=[];
@@ -873,14 +877,15 @@ function r3draw(){if(!R3)return;routeGrp.clear();routes={};for(const t of r3tags
     else{const grp=new THREE.Group();let run=[],st=above[0];const flush=()=>{if(run.length>1){const m=st?ribbon(run.map(v=>new THREE.Vector3(v.x,cut-.6,v.z)),new THREE.Color(col).lerp(new THREE.Color(0xffffff),.3),w*.85,0):ribbon(run,col,w,lift);grp.add(m);}};
       for(let i=0;i<R.pts.length;i++){if(above[i]!==st){run.push(R.pts[i]);flush();run=[R.pts[i]];st=above[i];}else run.push(R.pts[i]);}flush();routeGrp.add(grp);routes[key]=grp;}
     if(key==='fast')for(const [i,up,L] of R.ch){const v=R.pts[Math.min(i,R.pts.length-1)],to=L&&!L.startsWith('L')?L:'';
-      const d=document.createElement('div');d.className='m you';d.innerHTML=`<span class="ic">${up?'▲':'▼'}</span><span class="nm">${up?'Stairs up':'Stairs down'}${to?' to '+to:''}</span>`;$('poi').appendChild(d);
+      const d=document.createElement('div');d.className='m you';d.innerHTML=`<span class="ic">${up?'▲':'▼'}</span><span class="nm">${up?'Stairs up':'Stairs down'}${to?(typeof FLOORS!=='undefined'&&FLOORS.length>1?' · switch to ':' · to ')+to:''}</span>`;if(typeof FLOORS!=='undefined'&&FLOORS.length>1&&to){const fi=FLOORS.findIndex(f=>f.name===to);if(fi>=0){d.style.cursor='pointer';d.title='Click to switch to '+to;d.onclick=()=>window.__floor?.(fi);}}$('poi').appendChild(d);
       const t={d,layer:'r3tag',sub:'',v:new THREE.Vector3(v.x,(cut!=null&&v.y>cut-.2?cut-.6:v.y)+2,v.z)};mk.push(t);r3tags.push(t);}}
   showR();window.__wake?.(10);}
-window.__r3draw=r3draw;layerOn.r3tag=true;setTimeout(()=>loadNav3(),12000);   // load the 3D route grid early so the first route is quick
-async function route3d(ex){const T0=performance.now();const N=await loadNav3();if(!N)return false;const T1=performance.now();
+window.__r3draw=r3draw;layerOn.r3tag=true;if(typeof FLOORS!=='undefined'&&FLOORS.length>1)setTimeout(()=>loadNav3(),12000);   // load the 3D route grid early so the first route is quick
+async function route3d(ex){if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){if(mode==='exfil')return false;const _a=me.y??heightAt(me.x,me.z),_b=goal?.y??heightAt(goal.x,goal.z);if(!window.__goalName&&Math.abs(_a-_b)<2.5)return false;}const T0=performance.now();const N=await loadNav3();if(!N)return false;const T1=performance.now();
   const my=me.y??heightAt(me.x,me.z),gy=mode==='exfil'?ex.p[1]:(goal.y??heightAt(goal.x,goal.z));
-  const s=n3snap(me.x,my,me.z),g=n3snap(ex.p[0],gy,ex.p[2]);if(s<0||g<0){if(!N.always)return false;hint(s<0?'Your marker is not on a floor you can walk. Move it onto a floor.':'Your destination is not on a floor you can walk. Move it onto a floor.');$('rRes').hidden=true;return true;}
-  const fl=(window.__floorIdx|0)>0;if(!N.always&&!fl&&Math.abs(n3y(s)-n3y(g))<2.5)return false;   // same level outside: the 2D planner knows more rules
+  const s=n3snap(me.x,my,me.z),g=n3snap(ex.p[0],gy,ex.p[2]);if(s<0||g<0){if(!N.always&&!window.__goalName)return false;hint(s<0?'Your marker is not on a floor you can walk. Move it onto a floor.':'Your destination is not on a floor you can walk. Move it onto a floor.');$('rRes').hidden=true;return true;}
+  const fl=(window.__floorIdx|0)>0;if(!N.always&&!fl&&!window.__goalName&&Math.abs(n3y(s)-n3y(g))<2.5)return false;   // same level outside: the 2D planner knows more rules
+  if(typeof HOTIN==='undefined'&&typeof hotField==='function')HOT=hotField([[me.x,me.z],[ex.p[0],ex.p[2]]]);
   routeGrp.clear();routes={};const res={};let flips=0;R3={};
   for(const [key,safe] of [['safe',true],['fast',false]]){const p=n3astar(s,g,safe);if(!p){res[key]=null;continue;}
     const pts=[];let len=0,prev=null,f=0;const ch=[];let lvl=r3level(n3y(p[0])),lvlY=n3y(p[0]),leave=0;
@@ -888,17 +893,79 @@ async function route3d(ex){const T0=performance.now();const N=await loadNav3();i
       if(prev)len+=Math.hypot(x-prev.x,z-prev.z,y-prev.y);const L=r3level(y);if(L!==null&&L===lvl)leave=pts.length;else if(L!==null&&L!==lvl){f++;ch.push([leave,y>lvlY,L]);lvl=L;lvlY=y;leave=pts.length;}
       const v=new THREE.Vector3(x,y+.1,z);if(i%3===0||i===p.length-1||(prev&&Math.abs(y-prev.y)>.05))pts.push(v);prev=v;}
     if(key==='fast')flips=f;(window.__lastRoute=window.__lastRoute||{})[key]=pts.map(v=>[+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1)]);
-    R3[key]={pts,ch};res[key]=len;}
-  r3draw();
+    if(!(typeof FLOORS!=='undefined'&&FLOORS.length>1)){ch.length=0;ch.push(...r3plateaus(pts));}
+    R3[key]={pts,ch,part:!!p.partial};res[key]=len;}
+  r3draw();const PART=!!(R3.fast&&R3.fast.part);
   if(!res.fast){hint('No walkable route found between those spots. Try moving either marker onto a floor.');$('rRes').hidden=true;return true;}
   $('rFastD').textContent=Math.round(res.fast)+' m';$('rSafeD').textContent=res.safe?Math.round(res.safe)+' m':'–';$('rRes').hidden=false;showR();
-  const dy=n3y(g)-n3y(s);hint(`To ${ex.name}. This route goes through the building in 3D: it walks floors, stairs, escalators and ramps (no elevators), steps of 0.4 m at most, and keeps off the walls.`+
+  const dy=n3y(g)-n3y(s);hint((PART?'The map data cannot walk the last few metres to the door from this side (rubble, a hole in a wall or a door it treats as shut), so the line stops as close as it gets; walk the rest to the marked door. ':'')+`To ${ex.name}. This route goes through the building in 3D: it walks floors, stairs, escalators and ramps (no elevators), steps of 0.6 m at most, and keeps off the walls.`+
     (Math.abs(dy)>2.5?` It goes ${dy>0?'up':'down'} about ${Math.round(Math.abs(dy))} m${flips>1?`, changing level ${flips} times`:''}. The faint part of the line shows where it runs on another floor.`:'')+' The safer one keeps away from hot zones, bosses and big loot.');
   window.__routeMs=performance.now()-T1;window.__route3d={s,g,len:res.fast,flips,ms:Math.round(performance.now()-T1),loadMs:Math.round(T1-T0)};return true;}
 window.__r3=async(a,b)=>{setMode('spot');me={x:a[0],y:a[1],z:a[2]};{const m=mk.find(q=>q.layer==='you');m.v.set(a[0],a[1]+1.5,a[2]);layerOn.you=true;}await setGoal(b[0],b[2],b[1]);return window.__route3d;};window.__n3=async(x,y,z)=>{const N=await loadNav3();return N?{n:N.n,nx:N.nx,k:n3snap(x,y,z),y:n3snap(x,y,z)>=0?n3y(n3snap(x,y,z)):null}:N;};window.__rg=()=>{const o=[];routeGrp.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;o.push([m.visible,m.parent.visible,+b.min.y.toFixed(1),+b.max.y.toFixed(1),m.geometry.index.count])}});return {vis:routeGrp.visible,inScene:routeGrp.parent===scene,cut:window.__floorCut,o};};   // test hooks
+
+// ---------- keyroute: key room routes, floor tags, bright stairs (Caleb, 2026-12-22; tools/web/keyroute_patch.py) ----------
+// flat stretches (8 points within 0.35 m): a new one 2 m above or below the last starts a new level; the tag sits where the old
+// level ends (the foot or the top of the stairs). The floor number counts from the ground under that spot, 3.1 m per floor.
+function r3plateaus(pts){const out=[];let runStart=0,runY=pts[0]?.y??0,lastY=null,lastEnd=0,firstY=null;
+  const flush=(a,b)=>{if(b-a<6)return;const yy=pts.slice(a,b).reduce((s,v)=>s+v.y,0)/(b-a);
+    if(lastY!=null&&Math.abs(yy-lastY)>2){const g=firstY,n=Math.round((yy-g)/3.1);   // floors counted from where the route starts (the ground you stand on)
+      out.push([lastEnd,yy>lastY,n<0?(n===-1?'basement':`${-n} floors below ground`):n===0?'ground floor':`floor ${n+1}`]);}
+    if(firstY==null)firstY=yy;lastY=yy;lastEnd=b-1;};
+  for(let i=1;i<=pts.length;i++){if(i===pts.length||Math.abs(pts[i].y-runY)>.35){flush(runStart,i);runStart=i;runY=pts[i]?.y;}}return out;}
+// show the 3D route through roofs and walls more strongly
+{const _d=r3draw;r3draw=function(){window.__stairsApply?.();_d();routeGrp.traverse(m=>{if(m.isMesh&&m.material.transparent&&!m.material.depthTest)m.material.opacity=.6;});};window.__r3draw=r3draw;}
+// key rooms
+let LOCKS=[];try{LOCKS=(await fetch('locks.json').then(r=>r.ok?r.json():{locks:[]})).locks||[];}catch(e){}
+const KEYS={};for(const l of LOCKS)(KEYS[l.key]=KEYS[l.key]||[]).push(l);
+if(!LOCKS.length)$('rKeyBox').hidden=true;
+$('rKeyList').innerHTML=Object.keys(KEYS).sort().map(k=>`<option value="${k.replace(/"/g,'&quot;')}">`).join('');
+const keyMk=[];
+window.__keyGoal=(l)=>{for(const m of keyMk){m.d.remove();mk.splice(mk.indexOf(m),1);}keyMk.length=0;const nm=goalEl.querySelector('.nm');if(!l){nm.textContent='Go here';$('rKeyMore').innerHTML='';return;}
+  nm.textContent=l.key.replace(/ key$/i,'')+(l.what==='car door'?' (car)':l.what==='safe'?' (safe)':'');
+  const others=KEYS[l.key].filter(o=>o!==l);
+  for(const o of others){addMark('keydoor','',o.p,o.key.replace(/ key$/i,''),'⚿','#c9a227','',true,`Also opens with ${o.key}`);const m=mk[mk.length-1];m.v.y=o.p[1]+1.2;keyMk.push(m);m.d.style.cursor='pointer';m.d.onclick=()=>goKey(o);}
+  layerOn.keydoor=true;
+  $('rKeyMore').innerHTML=others.length?`This key opens ${others.length+1} doors. Showing the closest. Other doors: `+others.map((o,i)=>`<a href="#" data-i="${i}">door ${i+2}</a>`).join(', '):'';
+  $('rKeyMore').querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();goKey(others[+a.dataset.i]);});};
+function keyFind(q){q=q.trim().toLowerCase();if(!q)return null;if(KEYS[Object.keys(KEYS).find(k=>k.toLowerCase()===q)])return Object.keys(KEYS).find(k=>k.toLowerCase()===q);
+  const ws=q.split(/\s+/).filter(Boolean);const hit=Object.keys(KEYS).filter(k=>{const t=(k+' '+KEYS[k][0].short).toLowerCase();return ws.every(w=>t.includes(w));});
+  return hit.length?hit.sort((a,b)=>a.length-b.length)[0]:null;}
+async function goKey(l){setMode('spot');window.__goalName=`the door ${l.key} opens`;window.__keyGoal(l);
+  if(!me){goal={x:l.p[0],z:l.p[2],y:l.p[1]-.9};goalMk.v.set(l.p[0],l.p[1]+.6,l.p[2]);layerOn.goal=true;hint(`The door ${l.key} opens is marked. Now mark where you are and the route appears.`);return;}
+  window.__wake?.(10);return setGoal(l.p[0],l.p[2],l.p[1]-.9);}
+async function goKeyName(name){const ls=KEYS[name];if(!ls)return;
+  const ref=me?[me.x,me.y??0,me.z]:null;const best=ref?[...ls].sort((a,b)=>Math.hypot(a.p[0]-ref[0],(a.p[1]-ref[1])*2,a.p[2]-ref[2])-Math.hypot(b.p[0]-ref[0],(b.p[1]-ref[1])*2,b.p[2]-ref[2]))[0]:ls[0];
+  return goKey(best);}
+$('rKey').addEventListener('change',()=>{const k=keyFind($('rKey').value);if(!k){hint('No locked door on this map takes that key. Try part of the name, for example 314 or factory.');return;}$('rKey').value=k;goKeyName(k);});
+$('rKey').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rKey').dispatchEvent(new Event('change'));}});
+// after 'Mark where I am' the pending key room routes by itself (setMe runs the routes when a goal exists)
+window.__keyroute=async(name,a)=>{if(a){me={x:a[0],y:a[1],z:a[2]};const m=mk.find(q=>q.layer==='you');m.v.set(a[0],a[1]+1.5,a[2]);layerOn.you=true;}await goKeyName(keyFind(name));
+  return {route3d:window.__route3d,hint:$('rHint').textContent,tags:r3tags.map(t=>t.d.textContent)};};
+// bright stairs
+let STAIRS=null;try{STAIRS=await fetch('stairs.json').then(r=>r.ok?r.json():null);}catch(e){}
+if(STAIRS&&STAIRS.flights.length){const n=STAIRS.flights.reduce((s,f)=>s+f.c.length/3,0);
+  const geo=new THREE.PlaneGeometry(STAIRS.cell*.98,STAIRS.cell*.98);geo.rotateX(-Math.PI/2);
+  const mat=new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,side:THREE.DoubleSide});
+  const im=new THREE.InstancedMesh(geo,mat,n);im.renderOrder=6;im.frustumCulled=false;const M4=new THREE.Matrix4();let i=0;
+  for(const f of STAIRS.flights)for(let k=0;k<f.c.length;k+=3){M4.makeTranslation(STAIRS.x0+(f.c[k]+.5)*STAIRS.cell,f.c[k+2]/10+.06,STAIRS.z0+(f.c[k+1]+.5)*STAIRS.cell);im.setMatrixAt(i++,M4);}
+  im.instanceMatrix.needsUpdate=true;scene.add(im);window.__stairsMesh=im;
+  // floor views: only the stairs of the floor you look at (and the flights leading down from it)
+  const TP=[];for(const f of STAIRS.flights)for(let k=0;k<f.c.length;k+=3)TP.push([STAIRS.x0+(f.c[k]+.5)*STAIRS.cell,f.c[k+2]/10+.06,STAIRS.z0+(f.c[k+1]+.5)*STAIRS.cell]);
+  const Z4=new THREE.Matrix4().makeScale(0,0,0);
+  window.__stairsApply=()=>{const cut=window.__floorCut,low=window.__floorLow??-1e9,A=window.__floorArea;
+    TP.forEach((t,i)=>{const inA=!A||(t[0]>=A[0]&&t[0]<=A[2]&&t[2]>=A[1]&&t[2]<=A[3]);
+      const show=cut==null||!inA||(t[1]<=cut&&t[1]>=low-.3);if(show)M4.makeTranslation(t[0],t[1],t[2]);im.setMatrixAt(i,show?M4:Z4);});
+    im.instanceMatrix.needsUpdate=true;window.__wake?.(3);};
+  // one icon per staircase: flights whose middles are within 6 m join
+  const grp=[];for(const f of STAIRS.flights){let g=grp.find(g=>Math.hypot(g.x-f.x,g.z-f.z)<6);if(!g){g={x:f.x,z:f.z,y0:f.y0,y1:f.y1,n:0};grp.push(g);}g.y0=Math.min(g.y0,f.y0);g.y1=Math.max(g.y1,f.y1);g.n++;}
+  for(const g of grp){addMark('stairs','',[g.x,g.y0+.3,g.z],'','⇅','#ffb020','',true,`Stairs: ${g.y0.toFixed(1)} m to ${g.y1.toFixed(1)} m`);const m=mk[mk.length-1];m.far=140;m.d.querySelector('.nm').remove?.();}
+  layerOn.stairs=true;
+  const b=document.createElement('button');b.id='lStairs';b.className='on';b.title='Stairs and escalators are always tinted amber; this shows or hides their icons';
+  b.innerHTML='<span class="key" style="background:#ffb020"></span>Stairs';b.onclick=()=>{layerOn.stairs=!layerOn.stairs;b.classList.toggle('on',layerOn.stairs);window.__wake?.(5);};
+  $('layers').appendChild(b);window.__stairs=()=>({flights:STAIRS.flights.length,cells:n,icons:grp.length});}
 async function runRoutes(){if(!me){hint('Now mark where you are on the map.');return;}
   if(mode==='exfil'&&exSel.value===''){hint('Now pick the exfil you have.');return;}if(mode==='spot'&&!goal){hint('Now mark where you want to go.');return;}
-  const ex=mode==='exfil'?pois.exfils[+exSel.value]:{name:'your marked spot',p:[goal.x,0,goal.z]};hint('Finding routes…');window.__lastRoute={};const T0=performance.now();await new Promise(r=>setTimeout(r,30));
+  const ex=mode==='exfil'?pois.exfils[+exSel.value]:{name:window.__goalName||'your marked spot',p:[goal.x,0,goal.z]};hint('Finding routes…');window.__lastRoute={};const T0=performance.now();await new Promise(r=>setTimeout(r,30));
   if(await route3d(ex))return;   // floors first: Labs has no 2D route data
   try{await loadNav();}catch(e){hint('Route data is missing.');return;}if(!DANGER)DANGER=dangerField();if(!LOOTD)LOOTD=lootField();
   const s=snap(me.x,me.z),g=snap(ex.p[0],ex.p[2]);window.__routeDbg={me:[me.x,me.z],ex:ex.p,s,g,sc:NAV.cls[s],gc:NAV.cls[g]};if(s<0||g<0){hint(g<0&&s>=0&&mode==='spot'?'Your destination is outside the playable area. Move it onto open ground.':'That spot is outside the playable area.');return;}
