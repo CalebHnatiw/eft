@@ -451,7 +451,7 @@ TB.pump=()=>{const n0=performance.now(),slow=n0-(TB.lastP||n0)>90;TB.lastP=n0;  
     const t=performance.now();let by=0;while(T.q.length&&(document.hidden||slow||(performance.now()-t<8&&by<24e6))){const m=T.q.shift();by+=m.pos.byteLength+m.col.byteLength+m.i1.byteLength+(m.i2?m.i2.byteLength:0);tbMesh(L,m);}
     if(LEVELS[current]===L){PERF.shadowStale=true;chunkLod();}wake(1);}};
 function tbDone(L){L.complete=true;const T=L.T;tbSay(L);T.done(true);if(LEVELS[current]===L)note();if(!window.__ready){window.__readyAt=performance.now();window.__ready=true;}window.__styOn&&window.__planApply?.();wake(10);}
-function tbSay(L){const r=L.ratio,need=TB.need[r]||1,got=Math.min(need,TB.bytes[r]||0);say(`Loading map… ${(got/1e6).toFixed(1)} / ${(need/1e6).toFixed(1)} MB`,L.complete?1:Math.min(.99,got/need));}
+function tbSay(L){if(L.T?.failed)return;const r=L.ratio,need=TB.need[r]||1,got=Math.min(need,TB.bytes[r]||0);say(`Loading map… ${(got/1e6).toFixed(1)} / ${(need/1e6).toFixed(1)} MB`,L.complete?1:Math.min(.99,got/need));}
 // a file that will not come (four tries failed): say so and offer another go; what did arrive keeps working
 function tbFail(L,d){console.error('map file',d.id,d.e);if(L){L.T.failed=true;L.T.done(false);}let e=$('ldErr');if(!e){e=document.createElement('div');e.id='ldErr';e.setAttribute('role','alert');e.innerHTML='<span>Part of the map did not load. Check your internet connection.</span><button>Try again</button>';
     e.querySelector('button').onclick=()=>{e.remove();const q=L&&L!==LEVELS[current]&&Object.keys(LEVELS).find(k=>LEVELS[k]===L);if(q){tbDrop(L);setQuality(q);}else location.reload();};document.body.appendChild(e);}
@@ -463,10 +463,11 @@ TB.go=()=>{if(TB.gone)return;TB.gone=1;const on=d=>{if(d.t==='near'){TB.nearIn?.
   TB.listen(on);for(const m of TB.held.splice(0))on(m);setInterval(TB.pump,16);};
 // one build per quality level; resolves when the far-away version of everything is in the scene
 function buildLevel(L){return L.go||(L.go=(async()=>{const r=L.ratio,lv=TB.P.levels[r];if(!lv)throw new Error('no level '+r);if(!TB.need[r]||TB.used?.has(r))TB.level(r);(TB.used||(TB.used=new Set())).add(r);
-  const T=L.T={q:[],left:lv.far.length+lv.parts.length,far:lv.far.length};T.whenFar=new Promise(f=>T.ready=f);T.whole=new Promise(f=>T.done=f);L.complete=false;
+  const T=L.T={q:[],left:lv.far.length+lv.parts.length,far:lv.far.length};T.whenFar=new Promise(f=>T.ready=f);T.whole=new Promise(f=>T.done=f);L.complete=false;$('ldErr')?.remove();
   const grp=new THREE.Group();grp.name='map '+r;grp.setColorAt=grp.setVisibleAt=()=>{};L.cgrp=grp;L.tgrp=new THREE.Group();L.tgrp.name='trees';grp.add(L.tgrp);try{L.tgrp.visible=showTrees!==false&&!window.__styOn;}catch(e){}
   L.bmat=mat.clone();L.bmat.onBeforeCompile=mat.onBeforeCompile;L.bmat.customProgramCacheKey=mat.customProgramCacheKey;try{L.bmat.color.copy(showPlaces?HL_ON:HL_OFF);}catch(e){}
-  L.n=lv.n;L.stats={tris:lv.tris,objects:lv.n};tbLay(L);TB.go();await Promise.all([T.whenFar,TB.shaders]);if(T.dead)return null;L.mesh=grp;scene.add(grp);for(const m of T.q.splice(0))tbMesh(L,m);return grp;})());}
+  L.n=lv.n;L.stats={tris:lv.tris,objects:lv.n};tbLay(L);TB.go();await Promise.all([T.whenFar,TB.shaders]);if(T.dead)return null;while(T.q.length){const t=performance.now();while(T.q.length&&performance.now()-t<12)tbMesh(L,T.q.shift());await new Promise(f=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0);});}   // in short slices, so the page never freezes
+  if(T.dead)return null;L.mesh=grp;scene.add(grp);return grp;})());}
 // the graphics card prepares its programs while the shapes are still on their way, without freezing the page
 TB.shaders=(()=>{try{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(12),4,true));g.setIndex([0,1,2]);
   const o=new THREE.Mesh(g,mat);o.castShadow=o.receiveShadow=true;scene.add(o);const p=renderer.compileAsync(scene,camera).catch(()=>{});scene.remove(o);return Promise.race([p,new Promise(r=>setTimeout(r,4000))]);}catch(e){return null;}})();
@@ -1222,7 +1223,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
     if(key!==PERF.prevKey){PERF.prevKey=key;PERF.dirty=Math.max(PERF.dirty,2);PERF.moveT=now;PERF.shadowStale=true;}}
   // shadows: drawn again only when the view has been still for 150 ms (while dragging, the last shadow stays in place)
   if(sun.castShadow&&PERF.shadowStale&&now-PERF.moveT>150){PERF.shadowStale=false;renderer.shadowMap.needsUpdate=true;PERF.dirty=Math.max(PERF.dirty,1);}
-  if(!walking&&PERF.dirty<=0&&now-PERF.lastR<500)return;   // nothing changed: skip the frame (idle pages repaint twice a second)
+  if(!walking&&PERF.dirty<=0&&now-PERF.lastR<2000)return;   // nothing changed: skip the frame (idle pages repaint twice a second)
   if(PERF.dirty>0){PERF.dirty--;perfTime(now);}else PERF.lastR=now;
   const t=walking?camera.position:controls.target;
   const span=walking?120:Math.min(700,Math.max(120,camera.position.distanceTo(t)*.9));
