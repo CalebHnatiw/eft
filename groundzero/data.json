@@ -1,1 +1,0 @@
-{"tiles": [{"name": "flat", "x0": -100, "y0": 5.0, "z0": -130, "size": 500.0, "hmax": 1.0, "n": 2, "off": 0, "tex": "ground_flat.jpg"}], "labels": [], "units": "metres", "water": [], "floors": [{"name": "Street", "cut": null}, {"name": "Underground parking", "cut": 19.0, "markY": 15.0, "area": [-100, -105, -62, 292]}]}
