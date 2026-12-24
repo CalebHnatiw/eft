@@ -27,6 +27,8 @@
     const rest = () => { if (sent) return; sent = true; L.parts.forEach((f, p) => send(p, { id: id + 'g' + p, p, near: true }, f)); };
     if (T) send(n - 1, { id: id + 't', kind: 'terrain', tiles }, T);
     L.far.forEach((f, p) => send(p, { id: id + 'f' + p, p, near: false, at: at[p] }, f)); B.first[r] = () => { if (--left === 0) rest(); }; setTimeout(rest, 6000); };
+  // no 3D in this browser: say so instead of "Starting" forever
+  addEventListener('error', e => { if (!/WebGL/i.test(e.message || '') || B.drawn) return; B.drawn = 1; const m = document.querySelector('#loading .lmsg'); if (m) m.textContent = 'This browser cannot show 3D right now (WebGL is off or busy). Close other tabs, turn on hardware acceleration, or try another browser.'; });
   // small data files: asked for once, early, behind the shapes; a file that fails may be asked for again
   const F = {}; B.get = u => F[u] || (F[u] = fetch(u, { priority: 'low' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r; }).catch(e => { delete F[u]; return new Promise(f => setTimeout(f, 800)).then(() => fetch(u)); }));
   B.level('0.10', B.data.tiles);
