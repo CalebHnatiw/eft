@@ -1,0 +1,7 @@
+{
+  // Cloudflare hosting for calebhnatiw.com/eft/
+  "name": "eft-maps",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash" },
+  "routes": [{ "pattern": "calebhnatiw.com/eft*", "zone_name": "calebhnatiw.com" }]
+}
