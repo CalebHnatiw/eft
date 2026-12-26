@@ -221,6 +221,7 @@ canvas{height:100vh;height:100dvh;touch-action:none}
   <button id="bLabels" class="on">Labels</button>
   <button id="bShadow" hidden style="display:none">Shadows</button>
   <button id="bDark" title="Dark or light background around the map" aria-pressed="false">Dark mode</button>
+  <button id="bExfil" title="Show or hide every exfil and transit point" aria-pressed="false">Exfils</button>
   <button id="bTrees" class="on" title="Show or hide trees and bushes">Trees</button>
   <button id="bPlaces" class="on" title="Named places: rings, light beams and labels you can see through the forest, and buildings lit up">Places</button>
   <span id="floorBar"></span><button id="bPlan" class="on" hidden title="Clean view: only this floor, calm colours, thick walls, small clutter hidden. Turn off to see every detailed object">Simple</button>
@@ -727,6 +728,8 @@ if(pois){
   const tog=(btn,layer,subId)=>{$(btn).onclick=e=>{layerOn[layer]=!layerOn[layer];e.currentTarget.classList.toggle('on',layerOn[layer]);if(subId)$(subId).classList.toggle('show',layerOn[layer]);
     if(layer==='boss')ringGrp.visible=layerOn.boss;};};
   tog('lBoss','boss','sBoss');tog('lSnipe','snipe');tog('lExfil','exfil','sExfil');tog('lLoot','loot','sLoot');tog('lPmc','pmc','sPmc');tog('lScav','scav','sScav');
+  {const a=$('bExfil'),b=$('lExfil'),same=()=>{const on=b.classList.contains('on');a.classList.toggle('on',on);a.setAttribute('aria-pressed',String(on));};   // top row Exfils = side menu Exfils (tools/web/exfilbtn_patch.py)
+   a.onclick=()=>{b.click();window.__wake?.(5);};new MutationObserver(same).observe(b,{attributes:true,attributeFilter:['class']});same();}
   $('lNote').textContent='Boss zones show the general area a boss can spawn in, not where he is. Boss chances are from live trackers (16 Dec 2026) and change often. Which exfils are open is decided each raid.';
 }else{$('layers').firstChild.textContent='Edit tools';}
 const pq=new THREE.Vector3();
