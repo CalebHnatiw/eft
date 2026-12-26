@@ -71,6 +71,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>.wip{font-size:13px;letter-spacing:.6px;background:#e3b341;color:#111;padding:2px 8px;vertical-align:middle;margin-left:8px}</style>
+<script>/*DARK*/try{window.__dark=localStorage.getItem('eft3dDark')==='1';}catch(e){window.__dark=false;}document.documentElement.classList.toggle('dk',window.__dark);</script>
+<style>
+html.dk #loading .lcard,html.dk #ldMini,html.dk #ldErr{background:#17191b;color:#f2f0ea;border-color:#f2f0ea;box-shadow:4px 4px 0 #000}
+html.dk #loading .lcard p,html.dk #loading .lmsg{color:#b4b8bb}
+html.dk #loading .lbar,html.dk #ldMini .lbar{background:#0b0c0d;border-color:#f2f0ea}
+</style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -213,6 +219,7 @@ canvas{height:100vh;height:100dvh;touch-action:none}
   <button id="bTilt">3D view</button>
   <button id="bLabels" class="on">Labels</button>
   <button id="bShadow" hidden style="display:none">Shadows</button>
+  <button id="bDark" title="Dark or light background around the map" aria-pressed="false">Dark mode</button>
   <button id="bTrees" class="on" title="Show or hide trees and bushes">Trees</button>
   <button id="bPlaces" class="on" title="Named places: rings, light beams and labels you can see through the forest, and buildings lit up">Places</button>
   <span id="floorBar"></span><button id="bPlan" class="on" hidden title="Clean view: only this floor, calm colours, thick walls, small clutter hidden. Turn off to see every detailed object">Simple</button>
@@ -1267,8 +1274,12 @@ const GLO=(()=>{const S={lite:PERF.weak&&!window.__aa};window.__glo=S;const C=h=
     s.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),[b('#c9d6e2',.55),b('#c9d6e2',.55),b('#eef5ff',1.1),b('#5b5a52',.35),b('#c9d6e2',.6),b('#c9d6e2',.45)]));add(16,10,-12,13,8,5);add(8,12,14,8,-9,2.4);const g=new THREE.PMREMGenerator(renderer);env=g.fromScene(s,.04).texture;g.dispose();return env;};
   S.room=sc=>{sc.environment=S.env();sc.environmentIntensity=.95;};S.room(scene);
   // backdrop: a plain studio gradient around everything, so every way of drawing the map (also small and blurred) has it
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.ShaderMaterial({vertexShader:'varying vec3 r;void main(){r=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);p.z=p.w*.999;gl_Position=p;}',fragmentShader:'varying vec3 r;void main(){float y=normalize(r).y;vec3 c=mix(vec3(.76,.80,.85),vec3(.93,.965,.99),smoothstep(-.7,.05,y));c=mix(c,vec3(.60,.68,.76),smoothstep(.05,.75,y));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.ShaderMaterial({uniforms:{dk:{value:0}},vertexShader:'varying vec3 r;void main(){r=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);p.z=p.w*.999;gl_Position=p;}',fragmentShader:'varying vec3 r;uniform float dk;void main(){float y=normalize(r).y;vec3 c=mix(vec3(.76,.80,.85),vec3(.93,.965,.99),smoothstep(-.7,.05,y));c=mix(c,vec3(.60,.68,.76),smoothstep(.05,.75,y));c=mix(c,mix(vec3(.030,.034,.040),vec3(.058,.066,.078),smoothstep(-.7,.05,y)),dk);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
   dome.frustumCulled=false;dome.renderOrder=-1e9;dome.raycast=()=>{};scene.add(dome);
+  // dark mode (tools/web/dark_patch.py)
+  S.dark=(v,keep)=>{window.__dark=!!v;dome.material.uniforms.dk.value=v?1:0;document.documentElement.classList.toggle('dk',!!v);const b=document.getElementById('bDark');if(b){b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',String(!!v));}
+    if(keep)try{localStorage.setItem('eft3dDark',v?'1':'0');}catch(e){}window.__wake?.(5);};
+  {const b=document.getElementById('bDark');if(b)b.onclick=()=>S.dark(!window.__dark,true);addEventListener('storage',e=>{if(e.key==='eft3dDark')S.dark(e.newValue==='1');});S.dark(window.__dark);}
   // ---- trees: one shape per sort in a near and a far version, one drawing per 128 m square and sort
   const grp=new THREE.Group();scene.add(grp);let RD=null,cells=[];
   const join=L=>{let n=0;for(const g of L)n+=g.p.length;const p=new Float32Array(n),m=new Float32Array(n),c=new Float32Array(n);let o=0;for(const g of L){p.set(g.p,o);m.set(g.n,o);c.set(g.c,o);o+=g.p.length;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(m,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));return g;};
@@ -1358,7 +1369,7 @@ const FX=(()=>{const F={on:false,J:null,b:null,L:[],sel:-1,hover:null};window.__
   const over=new THREE.Scene(),OV=()=>[typeof routeGrp!=='undefined'&&routeGrp,typeof placeGrp!=='undefined'&&placeGrp,typeof ringGrp!=='undefined'&&ringGrp].filter(g=>g&&g.visible);
   F.render=()=>{const fl=F.flat&&!F.on?F.flat:null,k=fl?1:F.blur,DL=fl?(fl.i<0?fl.L:[fl.L[fl.i]]):F.L;if(fl&&walking){const v=FXU.fxOn.value;FXU.fxOn.value=0;GLO.render();FXU.fxOn.value=v;return;}if(k<=.001&&!DL.length){GLO.render();return;}const ov=fl?OV():[];for(const g of ov)g.visible=false;GLO.vis();const r=blurRig();renderer.getDrawingBufferSize(sz);const w=Math.max(2,Math.round(sz.x/3)),h=Math.max(2,Math.round(sz.y/3));if(r.a.width!==w||r.a.height!==h)for(const t of [r.a,r.b,r.c])t.setSize(w,h);
     const full=k>.995;if(!full)GLO.render();
-    if(k>.001){const wb=(fl?fl.b:F.b);renderer.setRenderTarget(r.a);if(wb.whole){renderer.getClearColor(CC);const al=renderer.getClearAlpha();renderer.setClearColor(0xb9c4d2,1);renderer.clear();renderer.setClearColor(CC,al);}else renderer.render(scene,camera);r.om.uniforms.dk.value=wb.whole?.8:fl?(wb.flat?.6:.86):1;let src=r.a;const ns=[.55,1,1.7];ns.forEach((s,i)=>{for(const hz of [1,0]){const dst=hz?r.b:r.c;r.q.material=r.bm;r.bm.uniforms.t.value=src.texture;r.bm.uniforms.d.value.set(hz?s/w:0,hz?0:s/h);renderer.setRenderTarget(dst);renderer.render(r.sc,r.cam);src=dst;}});
+    if(k>.001){const wb=(fl?fl.b:F.b);renderer.setRenderTarget(r.a);if(wb.whole){renderer.getClearColor(CC);const al=renderer.getClearAlpha();renderer.setClearColor(window.__dark?0x5d6771:0xb9c4d2,1);renderer.clear();renderer.setClearColor(CC,al);}else renderer.render(scene,camera);r.om.uniforms.dk.value=wb.whole?.8:fl?(wb.flat?.6:.86):1;let src=r.a;const ns=[.55,1,1.7];ns.forEach((s,i)=>{for(const hz of [1,0]){const dst=hz?r.b:r.c;r.q.material=r.bm;r.bm.uniforms.t.value=src.texture;r.bm.uniforms.d.value.set(hz?s/w:0,hz?0:s/h);renderer.setRenderTarget(dst);renderer.render(r.sc,r.cam);src=dst;}});
       renderer.setRenderTarget(null);r.q.material=r.om;r.om.uniforms.t.value=src.texture;r.om.uniforms.a.value=full?1:SM(0,1,k);r.om.uniforms.k.value=k;const ac=renderer.autoClear;renderer.autoClear=full;renderer.render(r.sc,r.cam);renderer.autoClear=ac;}
     const ac=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();const cp=renderer.clippingPlanes;renderer.clippingPlanes=[];
     for(const l of DL){if(l.fade<=.004)continue;renderer.render(l.sc,camera);}if(ov.length){for(const g of ov)g.visible=true;over.children=ov;renderer.render(over,camera);over.children=[];}
