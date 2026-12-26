@@ -115,18 +115,31 @@ html.dk .chips i{background:var(--panel2);border-color:var(--line)}
 html.dk .donate,html.dk .dkbtn{border-color:var(--line);box-shadow:5px 5px 0 var(--sh)}
 @media (max-width:640px){.hbtns{gap:9px}.dkbtn,.hbtns .donate{padding:7px 10px;font-size:13px;border-width:3px;box-shadow:3px 3px 0 #000}html.dk .dkbtn,html.dk .hbtns .donate{box-shadow:3px 3px 0 var(--sh)}.brand b{font-size:17px}}
 @media (max-width:420px){.dkbtn .w,.hbtns .donate svg{display:none}.brand b{font-size:15px;line-height:1.1}}
+/* desktop app band (Caleb, 2026-12-26) */
+.app{margin-top:38px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);background:var(--panel);border:4px solid var(--line);box-shadow:8px 8px 0 #000}html.dk .app{box-shadow:8px 8px 0 var(--sh)}
+.app>div{padding:30px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}.app h2{font:400 clamp(28px,3.3vw,42px)/1.08 var(--head);text-transform:uppercase;letter-spacing:-.5px}.app .kick{background:var(--accent);color:#000;font-weight:700;padding:2px 9px}
+.app ul{list-style:none;display:grid;gap:7px}.app li{padding-left:24px;position:relative;font-weight:600}.app li:before{content:"";position:absolute;left:0;top:7px;width:12px;height:12px;background:var(--accent);border:2px solid var(--line)}
+.app .go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:6px}.app .go span{color:var(--dim)}.app>a{display:block;border-left:4px solid var(--line);background:#131415;min-height:300px}.app video{display:block;width:100%;height:100%;object-fit:cover;object-position:right}
+.hbtns a.dkbtn{text-decoration:none}
+@media (max-width:900px){.app{grid-template-columns:1fr}.app>div{padding:22px 20px}.app>a{border-left:0;border-bottom:4px solid var(--line);order:-1;min-height:0;aspect-ratio:16/11}.hbtns a.dkbtn{display:none}}
 </style>
 <script>try{if(localStorage.getItem('eft3dDark')==='1')document.documentElement.classList.add('dk');}catch(e){}</script>
 </head>
 <body>
 <header><div class="bar">
   <a class="brand" href="./"><b>TARKOV 3D MAPS</b><span>by Caleb Hnatiw</span></a>
-  <div class="hbtns"><button class="dkbtn" id="dark" aria-pressed="false" title="Dark mode for the site and every map">Dark<span class="w"> mode</span></button><button class="donate" data-donate><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.2.6-1.1 1.9-2.2 4-2.2 3.7 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg><span>Donate<span class="lbl-long"> to support the maps</span></span></button></div>
+  <div class="hbtns"><a class="dkbtn" href="desktop-app/">Desktop app</a><button class="dkbtn" id="dark" aria-pressed="false" title="Dark mode for the site and every map">Dark<span class="w"> mode</span></button><button class="donate" data-donate><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.2.6-1.1 1.9-2.2 4-2.2 3.7 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg><span>Donate<span class="lbl-long"> to support the maps</span></span></button></div>
 </div></header>
 <main>
   <section class="hero">
     <h1>Free 3D help maps for <em>Escape from Tarkov</em></h1>
     <p>Pick a map, spin it around and find what you need: boss spawns, PMC and scav spawns, exfils, every loot spot, an item search and routes to get out alive.</p>
+  </section>
+  <section class="app" aria-labelledby="appT">
+    <div><span class="kick">New: RaidMap 3D for Windows</span><h2 id="appT">The maps, live in your raid</h2>
+    <ul><li>Take a screenshot and see where you are</li><li>Your quests sync from the game</li><li>See how many quests you have on each map</li><li>One click routes you to a quest or an exit</li></ul>
+    <div class="go"><a class="donate" href="desktop-app/">Get the desktop app</a><span>$5 US a month. The maps below stay free.</span></div></div>
+    <a href="desktop-app/" aria-label="See what the desktop app does"><video id="appV" muted loop playsinline preload="none" poster="desktop-app/media/hero.jpg"><source src="desktop-app/media/hero.mp4" type="video/mp4"></video></a>
   </section>
   <div class="notice"><b>Heads up:</b> every map is a full 3D model, so the first time you open one it can take 30 to 60 seconds to load while your browser downloads and builds it. Give it a moment. Later visits are quicker, and a computer works best.</div>
   <div class="sect"><h3>Maps</h3><span id="count"></span></div>
@@ -325,6 +338,7 @@ if(location.hash)openMap(location.hash.slice(1),false);
 const root=document.documentElement,dkb=document.getElementById('dark');
 function setDark(v,keep){root.classList.toggle('dk',v);dkb.setAttribute('aria-pressed',String(v));dkb.firstChild.textContent=v?'Light':'Dark';if(keep)try{localStorage.setItem('eft3dDark',v?'1':'0');}catch(e){}}
 dkb.onclick=()=>setDark(!root.classList.contains('dk'),true);addEventListener('storage',e=>{if(e.key==='eft3dDark')setDark(e.newValue==='1');});setDark(root.classList.contains('dk'));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver(l=>{for(const e of l)e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()},{threshold:.3}).observe(document.getElementById('appV'));
 const toast=document.getElementById('toast');
 document.querySelectorAll('[data-donate]').forEach(b=>b.onclick=()=>{if(DONATE_URL){window.open(DONATE_URL,'_blank','noopener');return;}
   toast.textContent='Donations open soon. Thanks for wanting to help!';toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>toast.style.display='none',2600);});

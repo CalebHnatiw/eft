@@ -1,4 +1,4 @@
-// Only runs for calebhnatiw.com/eft/app/api/*. Everything else on the site is plain files.
+// Only runs for calebhnatiw.com/eft/desktop-app/api/*. Everything else on the site is plain files.
 // mail: sends the letters our server signed. download: hands the app to people with a signed link. put: a new version, with a signed upload ticket.
 const SERVER = 'https://wcloorugituisrqyuesh.supabase.co/functions/v1/raidmap';
 const un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), enc = new TextEncoder();
@@ -25,6 +25,6 @@ async function download(req, env, q, ctx) { const d = await open(q.get('t'), 'ge
       else { const b = await env.FILES.get(PART(d.v, i), 'arrayBuffer'); if (!b) throw new Error('part ' + i + ' is missing'); const w = writable.getWriter(); await w.write(new Uint8Array(b, s, e - s)); w.releaseLock(); } } await writable.close();
     } catch (e) { console.error('download', e.message); await writable.abort(e).catch(() => {}); } })());
   return new Response(readable, { status: part ? 206 : 200, headers: h }); }
-export default { async fetch(req, env, ctx) { const u = new URL(req.url), p = u.pathname.replace(/^\/eft\/app\/api\//, '');
+export default { async fetch(req, env, ctx) { const u = new URL(req.url), p = u.pathname.replace(/^\/eft\/desktop-app\/api\//, '');
   if (p === 'mail' && req.method === 'POST') return mail(req, env); if (p === 'put' && req.method === 'PUT') return put(req, env, u.searchParams);
-  if (p === 'download' && /^(GET|HEAD)$/.test(req.method)) return download(req, env, u.searchParams, ctx); return u.pathname.startsWith('/eft/app/api/') ? say('Not found', 404) : env.ASSETS.fetch(req); } };
+  if (p === 'download' && /^(GET|HEAD)$/.test(req.method)) return download(req, env, u.searchParams, ctx); return u.pathname.startsWith('/eft/desktop-app/api/') ? say('Not found', 404) : env.ASSETS.fetch(req); } };
