@@ -1,0 +1,22 @@
+/* RaidMap 3D pages: the maps site's brutalist style, light and dark */
+:root{--bg:#f1efe8;--panel:#fff;--line:#000;--text:#000;--dim:#3a3a3a;--sh:#000;--red:#ff2e1f;--font:'Space Grotesk',sans-serif;--head:'Archivo Black',sans-serif}
+html.dk{color-scheme:dark;--bg:#131415;--panel:#1c1e20;--line:#e9e6dd;--text:#f1efe8;--dim:#b9b7b0;--sh:#3b3f43}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:17px/1.5 var(--font);min-height:100vh;display:flex;flex-direction:column}a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid var(--line)}.bar{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:400 21px/1.1 var(--head);text-decoration:none;text-transform:uppercase}.brand i,h1 em{font-style:normal;background:var(--red);color:#000;padding:0 7px}header nav{display:flex;gap:10px;align-items:center}
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:44px 24px 60px}main.slim{max-width:620px}
+h1{font:400 clamp(36px,6vw,68px)/1.08 var(--head);text-transform:uppercase;letter-spacing:-1.5px}main.slim h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.5px}h2{font:400 26px/1.15 var(--head);text-transform:uppercase;margin:52px 0 16px}h3{font:400 19px/1.2 var(--head);margin-bottom:6px}
+.lead{font-size:20px;max-width:640px;margin:18px 0 24px;color:var(--dim)}.dim{color:var(--dim)}.small{font-size:15px}
+.btn,button{display:inline-block;background:var(--panel);color:var(--text);border:4px solid var(--line);box-shadow:5px 5px 0 var(--sh);font:700 17px/1.2 var(--font);padding:12px 20px;cursor:pointer;text-decoration:none;border-radius:0}.btn.go,button.go{background:var(--red);color:#000}
+.btn:hover,button:hover{transform:translate(-2px,-2px)}button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--sh)}button:disabled{opacity:.5;cursor:default;transform:none}button.txt{background:none;border:0;box-shadow:none;padding:6px 0;text-decoration:underline;font-weight:600;font-size:16px}header .btn,header button{border-width:3px;box-shadow:3px 3px 0 var(--sh);padding:7px 12px;font-size:15px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.box{background:var(--panel);border:4px solid var(--line);box-shadow:8px 8px 0 var(--sh);padding:26px 28px;margin-top:26px}.shot{display:block;width:100%;height:auto;border:4px solid var(--line);box-shadow:10px 10px 0 var(--sh);margin:36px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px 34px}.cols p{color:var(--dim)}
+label{display:block;font-weight:700;margin:16px 0 6px}input{width:100%;background:var(--bg);color:var(--text);border:3px solid var(--line);font:18px var(--font);padding:11px 12px;border-radius:0}input.code{font:700 30px/1 var(--font);letter-spacing:10px;text-align:center;padding:14px}form .row{margin-top:20px}
+.price{font:400 60px/1 var(--head)}.price small{font:600 18px var(--font);color:var(--dim)}ul.tick{list-style:none;margin:16px 0 22px}ul.tick li{padding:5px 0 5px 28px;position:relative}ul.tick li:before{content:"";position:absolute;left:0;top:12px;width:13px;height:13px;background:var(--red);border:2px solid var(--line)}
+#msg{margin-top:20px;font-weight:600;min-height:26px}#msg.bad{border-left:8px solid var(--red);padding-left:12px}.pc{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:2px solid var(--line);padding:10px 0}.pc button{border-width:2px;box-shadow:none;padding:5px 10px;font-size:15px}
+.doc h2{margin:34px 0 8px;font-size:21px}.doc p,.doc li{margin:8px 0}.doc ul{padding-left:22px}details{border-top:3px solid var(--line);padding:13px 0}summary{font-weight:700;cursor:pointer}details p{margin-top:8px;color:var(--dim)}
+footer{border-top:4px solid var(--line);font-size:14px;color:var(--dim)}footer .bar{flex-wrap:wrap}
+@media (max-width:560px){.bar{padding:10px 16px}main{padding:30px 16px 50px}.brand{font-size:16px}header .btn,header button{padding:6px 9px;font-size:14px}.box{padding:20px 18px;box-shadow:5px 5px 0 var(--sh)}input.code{letter-spacing:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:hover,button:hover{transform:none}}

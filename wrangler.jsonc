@@ -1,7 +1,10 @@
 {
   // Cloudflare hosting for calebhnatiw.com/eft/
   "name": "eft-maps",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash" },
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "binding": "ASSETS", "run_worker_first": ["/eft/app/api/*"] },
+  "kv_namespaces": [{ "binding": "FILES" }],        // made by itself on the first deploy, holds the app download in 20 MB parts
+  "send_email": [{ "name": "EMAIL" }],
   "routes": [{ "pattern": "calebhnatiw.com/eft*", "zone_name": "calebhnatiw.com" }]
 }
